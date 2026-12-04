@@ -294,7 +294,12 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 .scframe{position:absolute;left:10%;right:10%;top:32%;height:22%;border:3px solid var(--logo);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
 .scbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff;background:rgba(0,0,0,.6);
   padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px}
-.scbar .btn{flex:0 0 auto}
+.scbar .btn{flex:0 0 auto;color:var(--text)}
+.scbar .sctxt{min-width:0}
+.scdiag{display:block;font-size:11.5px;opacity:.72;margin-top:3px}
+.sctools{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px}
+.sctools .btn{background:rgba(0,0,0,.55);color:#fff;border-color:rgba(255,255,255,.45)}
+.sctools .btn.on{background:var(--logo);color:#00264d;border-color:var(--logo)}
 .dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px}
 .dlg .card{width:min(520px,100%);display:grid;gap:10px;margin-bottom:env(safe-area-inset-bottom,0px)}
 .offchip{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -434,7 +439,8 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 <div class="scanner" id="scanner" hidden role="dialog" aria-modal="true" aria-label="Escanear con la cámara">
   <video id="scVideo" playsinline muted autoplay></video>
   <div class="scframe" aria-hidden="true"></div>
-  <div class="scbar"><span id="scMsg">Apunta al código de barras o al QR de la etiqueta</span><button type="button" class="btn" id="scClose">Cerrar</button></div>
+  <div class="sctools"><button type="button" class="btn" id="scZoom" hidden aria-pressed="false">Zoom 2×</button><button type="button" class="btn" id="scTorch" hidden aria-pressed="false">Linterna</button></div>
+  <div class="scbar"><div class="sctxt"><span id="scMsg">Apunta al código de barras o al QR de la etiqueta</span><span class="scdiag" id="scDiag"></span></div><button type="button" class="btn" id="scClose">Cerrar</button></div>
 </div>
 <div class="draw" id="draw" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="dtop"><button type="button" id="dCancel">Cancelar</button><div class="t" id="dTitle">Marcar la foto</div><button type="button" class="ok" id="dOk">Listo</button></div>
@@ -932,21 +938,48 @@ async function toCanvas(file, max) {
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c;
   } finally { URL.revokeObjectURL(url); }
 }
+/* 03-12-2026 (Alan: Samsung, «no lee códigos ni QR»): el lector del teléfono (BarcodeDetector) solo si dice qué formatos lee; si no, o si
+   no encuentra nada, ZXing con la imagen entera, la zona central, más pequeña y girada, y dos maneras de pasar a blanco y negro. */
+const BD_FMT = ["qr_code", "code_128", "ean_13", "ean_8", "upc_a", "upc_e", "code_39", "itf", "data_matrix"];
+async function nativeDetector() {
+  if (!("BarcodeDetector" in window)) return null;
+  try {
+    const sup = await window.BarcodeDetector.getSupportedFormats();
+    const f = BD_FMT.filter(x => (sup || []).includes(x));
+    return f.length ? {det: new window.BarcodeDetector({formats: f}), f} : null;
+  } catch (e) { return null; }
+}
+async function zxReader() {
+  const Z = await loadZX(), r = new Z.MultiFormatReader(), h = new Map(), F = Z.BarcodeFormat;
+  h.set(Z.DecodeHintType.TRY_HARDER, true);
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [F.QR_CODE, F.DATA_MATRIX, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF]);
+  r.setHints(h);
+  return {Z, r};
+}
+function zxDecode(zx, canvas, how) {     // how: true = las dos maneras de pasar a blanco y negro, "g" = solo la global
+  const src = new zx.Z.HTMLCanvasElementLuminanceSource(canvas);
+  for (const B of how === "g" ? [zx.Z.GlobalHistogramBinarizer] : how ? [zx.Z.HybridBinarizer, zx.Z.GlobalHistogramBinarizer] : [zx.Z.HybridBinarizer]) {
+    try { const res = zx.r.decodeWithState(new zx.Z.BinaryBitmap(new B(src))); if (res && res.getText()) return res.getText(); } catch (e) {}
+  }
+  return "";
+}
+function subCanvas(src, fw, fh, rot) {
+  const sw = Math.round(src.width * fw), sh = Math.round(src.height * fh), c = document.createElement("canvas"), x = c.getContext("2d");
+  c.width = rot ? sh : sw; c.height = rot ? sw : sh;
+  if (rot) { x.translate(c.width, 0); x.rotate(Math.PI / 2); }
+  x.drawImage(src, (src.width - sw) >> 1, (src.height - sh) >> 1, sw, sh, 0, 0, sw, sh);
+  return c;
+}
 async function readCodes(file) {
   const texts = [];
   const c = await toCanvas(file, 1600);
-  if ("BarcodeDetector" in window) {
-    try { const det = new window.BarcodeDetector(); (await det.detect(c)).forEach(b => b.rawValue && texts.push(b.rawValue)); } catch (e) {}
-  }
+  const nat = await nativeDetector();
+  if (nat) { try { (await nat.det.detect(c)).forEach(b => b.rawValue && texts.push(b.rawValue)); } catch (e) {} }
   if (!texts.length) {
     try {
-      const Z = await loadZX();
-      const hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
-      const rd = new Z.BrowserMultiFormatReader(hints);
-      for (const m of [1600, 1000]) {
-        const cc = m === 1600 ? c : await toCanvas(file, m);
-        try { const r = await rd.decodeFromImageUrl(cc.toDataURL("image/jpeg", .92)); if (r) { texts.push(r.getText()); break; } } catch (e) {}
-      }
+      const zx = await zxReader();
+      const tries = [() => c, () => subCanvas(c, .7, .5), () => toCanvas(file, 1000), () => subCanvas(c, 1, 1, true), () => subCanvas(c, .5, .35)];
+      for (const t of tries) { const txt = zxDecode(zx, await t(), true); if (txt) { texts.push(txt); break; } }
     } catch (e) {}
   }
   return texts;
@@ -1744,53 +1777,94 @@ async function delHal() {
   } catch (e) { b.disabled = false; toast("No se pudo borrar el hallazgo."); }
 }
 
-/* ---------- escáner con la cámara en vivo (BarcodeDetector en Android; ZXing en iPhone, guardado por la app para usarlo sin conexión) ---------- */
+/* ---------- escáner con la cámara en vivo ----------
+   03-12-2026 (Alan: Samsung, app instalada, «la cámara no lee nada»): antes, si el teléfono tenía BarcodeDetector se usaba solo él, y en
+   algunos Android existe pero no lee (sin formatos o sin el módulo de Google): no leía nunca. Ahora: BarcodeDetector solo si dice qué
+   formatos lee y, además, ZXing (guardado por la app para usarlo sin conexión) cada dos imágenes, en la zona del recuadro y en la imagen
+   entera; si el del teléfono falla, se deja. Enfoque continuo; zoom 2× y linterna si la cámara los tiene; línea pequeña con el lector. */
 const liveOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-let scStream = null, scTimer = null, scBusy = false, scCb = null;
+let scStream = null, scTimer = null, scBusy = false, scCb = null, scTrack = null, scZoomOn = false, scTorchOn = false;
+const SC_ZONAS = [[.85, .6], [.65, .42], [.5, .3]];     // recuadro grande, mediano y pequeño (ancho, alto; en vertical el alto × 0,66)
+function scGrab(vid, cv, cx, zona, maxSide) {
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  let sw = vw, sh = vh;
+  if (zona != null) { const [fw, fh] = SC_ZONAS[zona]; sw = Math.round(vw * fw); sh = Math.round(vh * fh * (vw > vh ? 1 : .66)); }
+  const k = Math.min(1, maxSide / Math.max(sw, sh));
+  cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+  cx.drawImage(vid, (vw - sw) >> 1, (vh - sh) >> 1, sw, sh, 0, 0, cv.width, cv.height);
+  return cv;
+}
+async function scSet(c) { try { await scTrack.applyConstraints({advanced: [c]}); return true; } catch (e) { return false; } }
 async function openScanner(onCode) {
   if (!onCode && !S.data) { toast("Primero carga los datos de la semana (Inicio)."); return; }
   if (!liveOK()) { toast("Este navegador no deja usar la cámara en vivo: usa «Tomar foto»."); return; }
   scCb = onCode || null;
-  const box = $("#scanner"), vid = $("#scVideo"), msg = $("#scMsg");
-  box.hidden = false; msg.textContent = "Abriendo la cámara…";
-  try { scStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}); }
+  const box = $("#scanner"), vid = $("#scVideo"), msg = $("#scMsg"), diag = $("#scDiag");
+  box.hidden = false; msg.textContent = "Abriendo la cámara…"; diag.textContent = "";
+  try { scStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false}); }
   catch (e) { box.hidden = true; toast(e && e.name === "NotAllowedError" ? "Sin permiso para la cámara: actívalo en los ajustes del teléfono para esta app." : "No se pudo abrir la cámara."); return; }
   vid.srcObject = scStream; try { await vid.play(); } catch (e) {}
+  scTrack = scStream.getVideoTracks()[0] || null;
+  const cap = scTrack && scTrack.getCapabilities ? scTrack.getCapabilities() : {};
+  if (cap.focusMode && cap.focusMode.includes("continuous")) scSet({focusMode: "continuous"});
+  scZoomOn = scTorchOn = false;
+  const zb = $("#scZoom"), tb = $("#scTorch");
+  zb.hidden = !(cap.zoom && cap.zoom.max >= 1.5); tb.hidden = !cap.torch;
+  zb.classList.remove("on"); tb.classList.remove("on"); zb.setAttribute("aria-pressed", "false"); tb.setAttribute("aria-pressed", "false");
+  if (!zb.hidden) zb.textContent = "Zoom " + String(Math.min(2, cap.zoom.max)).replace(".", ",") + "×";
   msg.textContent = "Apunta al código de barras o al QR de la etiqueta";
-  let det = null, Z = null, zr = null;
-  if ("BarcodeDetector" in window) { try { det = new window.BarcodeDetector(); } catch (e) {} }
-  if (!det) {
-    try { Z = await loadZX(); zr = new Z.MultiFormatReader(); const h = new Map(); h.set(Z.DecodeHintType.TRY_HARDER, true); zr.setHints(h); }
-    catch (e) { msg.textContent = "Falta el lector de códigos: abre la app una vez con conexión. Mientras, usa «Tomar foto» o escribe el código."; }
-  }
+  const nat = await nativeDetector();
+  let det = nat && nat.det, zx = null;
+  try { zx = await zxReader(); } catch (e) {}
+  const showDiag = () => { diag.textContent = "Lector: " + ([det ? "del teléfono" : "", zx ? "ZXing" : ""].filter(Boolean).join(" + ") || "ninguno"); };
+  showDiag();
+  if (!det && !zx) msg.textContent = "Falta el lector de códigos: abre la app una vez con conexión. Mientras, usa «Tomar foto» o escribe el código.";
   const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently: true});
+  const t0 = Date.now(); let n = 0, hint = false, leido = false;
   const tick = async () => {
     if (!scStream) return;
     if (!scBusy && vid.readyState >= 2 && vid.videoWidth) {
-      scBusy = true;
+      scBusy = true; n++;
       try {
         let texts = [];
-        if (det) texts = (await det.detect(vid)).map(b => b.rawValue).filter(Boolean);
-        else if (zr) {
-          const k = Math.min(1, 960 / Math.max(vid.videoWidth, vid.videoHeight));
-          cv.width = Math.round(vid.videoWidth * k); cv.height = Math.round(vid.videoHeight * k); cx.drawImage(vid, 0, 0, cv.width, cv.height);
-          try { const r = zr.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))); if (r) texts = [r.getText()]; } catch (e) {}
+        if (det) {
+          try { texts = (await det.detect(vid)).map(b => b.rawValue).filter(Boolean); }
+          catch (e) { det = null; showDiag(); }
+        }
+        if (!texts.length && zx && (!det || n % 2 === 0)) {
+          // por turnos: recuadro grande · mediano (blanco y negro global) · pequeño · imagen entera (los códigos de barras leen mejor recortados)
+          const k = Math.floor(det ? n / 2 : n) % 4;
+          const t = zxDecode(zx, scGrab(vid, cv, cx, k < 3 ? k : null, k < 3 ? 1280 : 1024), k === 1 ? "g" : false);
+          if (t) texts = [t];
         }
         if (texts.length) {
           const codes = [...new Set(texts.flatMap(codesFrom))];
           const any = !codes.length && scCb ? [...new Set(texts.map(t => t.replace(/\D/g, "")).filter(d => d.length >= 5 && d.length <= 8).map(d => d.padStart(8, "0")))] : [];
           const pick = codes[0] || any[0];
           if (pick) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} const cb = scCb; closeScanner(); if (cb) cb(pick); else location.hash = "art-" + pick; return; }
-          msg.textContent = `Leí «${texts[0].slice(0, 30)}», pero no es un artículo de esta semana.`;
+          msg.textContent = `Leí «${texts[0].slice(0, 30)}», pero no es un artículo de esta semana.`; leido = true;
+        } else if (!hint && !leido && Date.now() - t0 > 8000) {
+          hint = true;
+          msg.textContent = "¿No lo lee? Pon el código dentro del recuadro a 15–30 cm, con luz" + (zb.hidden ? "" : ", prueba el zoom") + " o usa «Tomar foto».";
         }
       } catch (e) {}
       scBusy = false;
     }
-    scTimer = setTimeout(tick, 180);
+    scTimer = setTimeout(tick, 150);
   };
   tick();
 }
-function closeScanner() { clearTimeout(scTimer); scTimer = null; if (scStream) scStream.getTracks().forEach(t => t.stop()); scStream = null; scBusy = false; scCb = null; $("#scVideo").srcObject = null; $("#scanner").hidden = true; }
+function closeScanner() { clearTimeout(scTimer); scTimer = null; if (scStream) scStream.getTracks().forEach(t => t.stop()); scStream = null; scTrack = null; scBusy = false; scCb = null; $("#scVideo").srcObject = null; $("#scanner").hidden = true; }
+$("#scZoom").addEventListener("click", async () => {
+  if (!scTrack) return;
+  const cap = scTrack.getCapabilities ? scTrack.getCapabilities() : {}; if (!cap.zoom) return;
+  const want = scZoomOn ? Math.max(1, cap.zoom.min || 1) : Math.min(2, cap.zoom.max);
+  if (await scSet({zoom: want})) { scZoomOn = !scZoomOn; $("#scZoom").classList.toggle("on", scZoomOn); $("#scZoom").setAttribute("aria-pressed", String(scZoomOn)); }
+});
+$("#scTorch").addEventListener("click", async () => {
+  if (!scTrack) return;
+  if (await scSet({torch: !scTorchOn})) { scTorchOn = !scTorchOn; $("#scTorch").classList.toggle("on", scTorchOn); $("#scTorch").setAttribute("aria-pressed", String(scTorchOn)); }
+});
 $("#liveBtn").addEventListener("click", () => openScanner());
 $("#scClose").addEventListener("click", closeScanner);
 document.addEventListener("visibilitychange", () => { if (document.hidden && scStream) closeScanner(); });
