@@ -1421,9 +1421,11 @@ function delVisit() {
   });
 }
 
-/* al dashboard del PC: archivo «Visitas Report the Walk AAAAMMDD.json» en Descargas (lo lee mi_clean_visitas.py) con miniaturas de las fotos */
-async function thumbData(id) {
-  try { const b = await photoBlob(id); if (!b) return ""; const c = await toCanvas(b, 420); return c.toDataURL("image/jpeg", 0.72); } catch (e) { return ""; }
+/* al dashboard del PC: archivo «Visitas Report the Walk AAAAMMDD.json» en Descargas (lo lee mi_clean_visitas.py). Fotos (07-12-2026): las visitas
+   de los últimos 45 días van a 1.280 px (para el informe de visita con datos); las más antiguas, miniaturas de 420 px para que el archivo no crezca */
+const FOTO_DIAS = 45, FOTO_MAX = 1280;
+async function thumbData(id, max = 420, q = 0.72) {
+  try { const b = await photoBlob(id); if (!b) return ""; const c = await toCanvas(b, max); return c.toDataURL("image/jpeg", q); } catch (e) { return ""; }
 }
 async function exportDashboard(btn) {
   const dl = await use("downloads"); if (!dl || btn.disabled) return;
@@ -1433,11 +1435,12 @@ async function exportDashboard(btn) {
     const db = await vdb(), out = [];
     for (let k = 0; k < V.list.length; k++) {
       const v = V.list[k]; btn.innerHTML = `<span class="spin"></span>Preparando ${k + 1} de ${V.list.length}…`;
+      const grande = String(v.fecha || "") >= new Date(Date.now() - FOTO_DIAS * 864e5).toISOString().slice(0, 10);
       const s = await db.collection(`visitas/${v.id}/hallazgos`).get();
       const hal = s.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => (a.orden || 0) - (b.orden || 0)), H = [];
       for (let i = 0; i < hal.length; i++) {
         const h = hal[i], fotos = [];
-        for (const id of (h.fotos || []).slice(0, 4)) { const t = await thumbData(id); if (t.startsWith("data:image/")) fotos.push(t); }
+        for (const id of (h.fotos || []).slice(0, 4)) { const t = await (grande ? thumbData(id, FOTO_MAX, 0.75) : thumbData(id)); if (t.startsWith("data:image/")) fotos.push(t); }
         H.push({n: i + 1, zona: h.zona || "", marca: h.marca || "", que: h.que || "", comentario: h.comentario || "", dato: h.dato || "", accion: h.accion || "", resp: h.resp || "",
           art: h.art || "", artD: h.artD || "", artTxt: h.artTxt || "", artSem: h.artSem || "", refTxt: h.refTxt || "", fotos});
       }
