@@ -3,7 +3,7 @@
    Fuentes y lector de códigos (ZXing): copia guardada primero. pdfjs/ (lector de PDF de «Añadir reserva», 16-12-2026): se guarda al usarlo. Los datos de stock, las visitas y los viajes NO pasan por aquí: viven en el teléfono.
    La app se pide siempre comprobando con GitHub (cache "reload" / "no-cache"): GitHub Pages deja usar 10 minutos la copia del navegador
    y, sin esto, una versión nueva podía guardar la página de antes (27-11-2026). */
-const VERSION = "rtw-20261215-a0a628e1";
+const VERSION = "rtw-20261216-d49b6e7d";
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-64.png", "./qrcode.min.js"];
 const EXT = ["https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"];
