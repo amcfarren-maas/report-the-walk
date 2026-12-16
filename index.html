@@ -303,6 +303,72 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 .dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:16px}
 .dlg .card{width:min(520px,100%);display:grid;gap:10px;margin-bottom:env(safe-area-inset-bottom,0px)}
 .offchip{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+
+/* viajes (15-12-2026): guía del viaje, choques y avisos, antes de salir, día a día, lugares, dietas y gastos */
+.tabs-in{grid-template-columns:repeat(6,1fr)}
+.tabs button{font-size:11px}
+.trip-now{display:grid;gap:6px;width:100%;text-align:left;border-left:4px solid var(--accent);font:inherit;color:inherit}
+.tn-h{display:flex;align-items:center;gap:8px;min-width:0}
+.tn-h svg{width:20px;height:20px;color:var(--accent);flex:0 0 auto}
+.tn-h b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.tn-r,.tl-r{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;font-size:14px;align-items:baseline}
+.tn-t{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-2);display:grid;line-height:1.25}
+.tn-t small{font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-r.crit,.tl-r.crit .tn-t,.crit-t{color:var(--crit)}
+.tl-r.crit .small{color:var(--text-2)}
+.tl-r.work .tn-t{color:var(--accent)}
+.tl-r .btn{margin-top:6px}
+.tl{display:grid;gap:9px}
+.day{display:grid;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:0;padding-bottom:0}
+.dh{font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.vt2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.ruta{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:12px 0 4px;align-items:center}
+.ruta li{font-weight:800;font-size:15px;border:2px solid var(--accent);border-radius:8px;padding:1px 7px;color:var(--accent);font-variant-numeric:tabular-nums}
+.ruta li.home{background:var(--accent);color:var(--on-accent)}
+.ruta li.ar{border:0;padding:0;color:var(--muted);font-weight:600}
+.leg{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;display:grid;gap:1px}
+.leg .lt{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.leg .lt span{color:var(--accent)}
+.choque{border-left:4px solid var(--crit);background:var(--crit-soft);display:grid;gap:3px}
+.choque b{color:var(--crit)}
+.checks{display:grid;padding-block:4px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.checks .chk:last-child{border-bottom:0}
+.fgrid .chk{border-bottom:0;padding:2px 0}
+.chk input{width:22px;height:22px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--accent)}
+.chk>span{display:grid;gap:2px;min-width:0}
+.checks .chk input:checked+span{opacity:.55;text-decoration:line-through}
+.chk.crit b{color:var(--crit)}
+.lug{display:grid;gap:4px}
+.lug .btns{margin-top:6px}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:13px;text-decoration:none;color:inherit}
+.crow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;align-items:baseline}
+.crow:last-child{border-bottom:0}
+.crow b{color:var(--accent);white-space:nowrap}
+.num-in{width:3.2em;border:1px solid var(--line-2);border-radius:8px;padding:6px 2px;text-align:center;background:var(--surface);font-size:16px;min-height:36px}
+.ct.die{min-width:0}
+.ct.die th,.ct.die td{padding:6px 3px}
+.ct.res{min-width:0}
+.ct.ag{min-width:0}
+.ct.ag tr.grp td{border-top:1px solid var(--line-2);padding-top:9px}
+.ct .sub2{display:block;font-size:12px;color:var(--text-2);font-weight:400}
+.ct .n .sub2{white-space:nowrap}
+.ct.ag .n,.ct.co .n{white-space:nowrap}
+.glist{display:grid;gap:8px;margin-top:8px}
+.grow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;color:inherit}
+.gph{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:var(--surface)}
+.gph.none{display:grid;place-items:center;color:var(--muted)}
+.gph.none svg{width:22px;height:22px}
+.gm{flex:1;min-width:0;display:grid}
+.gm .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:10px}
+.gfoto img{max-width:100%;max-height:60vh;border-radius:10px;display:block;margin:0 auto}
+details.card summary{cursor:pointer;min-height:28px}
+.mailrow{font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.mailrow:last-child{border-bottom:0}
+.qrbox{justify-items:center;text-align:center}
+.qrbox svg{width:min(260px,70vw);height:auto;display:block;margin:0 auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -336,6 +402,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
       </div>
     </div>
 
+    <div id="tripHome"></div>
     <button type="button" class="btn primary big" data-go="escanear">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg>
       Escanear artículo
@@ -347,7 +414,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 
     <h2 id="recTitle" hidden>Vistos hace poco</h2>
     <div class="list" id="recent"></div>
-    <p class="foot">Report the Walk · Logística Caribe · uso interno · los datos y las visitas se guardan solo en este teléfono</p>
+    <p class="foot">Report the Walk · Logística Caribe · uso interno · los datos, las visitas y los viajes se guardan solo en este teléfono</p>
   </section>
 
   <!-- BUSCAR -->
@@ -410,6 +477,28 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
       <div class="small tx2" style="margin:4px 0 10px">Guarda en un archivo todas las visitas de este teléfono. Compártelo a OneDrive (carpeta «MI CLEAN movil») o pásalo a Descargas del PC: el próximo MI CLEAN (o «Actualizar datos») las enseña en la pestaña «Visitas». Sirve también de copia de seguridad.</div>
       <button type="button" class="btn" id="vExp">Enviar visitas al dashboard</button></div>
   </section>
+
+  <!-- VIAJES (15-12-2026) -->
+  <section class="view" id="v-viajes" aria-label="Viajes" hidden>
+    <div class="card data off" id="viCard">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="dtx">
+        <b id="viTitle">Todavía no hay viajes en este teléfono</b>
+        <div class="small tx2" id="viSub"></div>
+        <div class="btns" style="margin-top:10px">
+          <label class="btn primary" for="viFile">Cargar viajes</label>
+          <input class="hide" type="file" id="viFile" accept="application/json,.json">
+        </div>
+        <div class="small muted" style="margin-top:6px">El PC revisa tu correo cada día y deja <b>viajes.json</b> en OneDrive, carpeta «MI CLEAN movil» (te avisa por Teams si hay algo nuevo). Los viajes se guardan solo en este teléfono.</div>
+      </div>
+    </div>
+    <div id="viNow"></div>
+    <h2 id="viH" hidden>Próximos</h2>
+    <div class="list" id="viList"></div>
+    <div id="viMas" class="list"></div>
+    <h2 id="viPastH" hidden>Pasados</h2>
+    <div class="list" id="viPast"></div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Secciones"><div class="tabs-in">
@@ -418,6 +507,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
   <button type="button" data-go="escanear" class="scanbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg>Escanear</button>
   <button type="button" data-go="listas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Listas</button>
   <button type="button" data-go="visitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Visitas</button>
+  <button type="button" data-go="viajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Viajes</button>
 </div></nav>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
@@ -548,7 +638,7 @@ new MutationObserver(() => hydrate(document)).observe(document.documentElement, 
 const downloadsShim = {
   save({filename, data}) {
     return new Promise((res, rej) => {
-      const type = /\.json$/i.test(filename) ? "application/json" : /\.html$/i.test(filename) ? "text/html" : "application/octet-stream";
+      const type = /\.json$/i.test(filename) ? "application/json" : /\.html$/i.test(filename) ? "text/html" : /\.ics$/i.test(filename) ? "text/calendar" : "application/octet-stream";
       const blob = data instanceof Blob ? new Blob([data], {type}) : new Blob([data], {type}), file = new File([blob], filename, {type});
       const canShare = !!(navigator.canShare && navigator.canShare({files: [file]}));
       const d = document.createElement("div"); d.className = "dlg";
@@ -641,6 +731,7 @@ function setStatus(title, sub) { if (title != null) $("#dataTitle").innerHTML = 
 async function readJsonFile(file) {
   const text = await file.text();
   let d; try { d = JSON.parse(text); } catch (e) { throw new Error("No es un JSON válido: elige app_datos.json de salida\\App movil."); }
+  if (d && d.tipo === "viajes") return {d, text, viajes: true};                       // viajes.json (15-12-2026) también vale aquí
   if (!d || d.v !== 1 || !d.M) throw new Error("Este archivo no es el de la app (app_datos.json).");
   return {d, text};
 }
@@ -648,7 +739,8 @@ $("#locFile").addEventListener("change", async ev => {
   const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
   setStatus('<span class="spin"></span>Leyendo ' + esc(f.name) + "…", null);
   try {
-    const {d} = await readJsonFile(f);
+    const {d, viajes: esViajes} = await readJsonFile(f);
+    if (esViajes) { renderData(); await setViajes(d); go("viajes"); return; }
     setData(d, "cargados el " + new Date().toLocaleDateString("es-ES"));
     await idbSet("datos", {data: d, src: S.src, id: ""});
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}   // que el teléfono no los borre
@@ -657,12 +749,14 @@ $("#locFile").addEventListener("change", async ev => {
 });
 
 /* ---------- navegación ---------- */
-const VIEWS = ["inicio", "buscar", "escanear", "listas", "visitas"];
+const VIEWS = ["inicio", "buscar", "escanear", "listas", "visitas", "viajes"];
 S.nav = 0;
 function route() {
   if (!$("#draw").hidden) closeDraw(null);
-  S.nav++;
+  S.nav++; TV.mode = "";
   const h = (location.hash || "").slice(1);
+  if (h.startsWith("viaje-")) { closeSheet(); openViaje(h.slice(6)); return; }
+  if (h.startsWith("gasto-")) { const p = h.slice(6).split("~"); closeSheet(); openGasto(p[0], p[1] && p[1] !== "nuevo" ? p[1] : null); return; }
   if (h.startsWith("art-")) { closePanel(); openSheet(h.slice(4)); return; }
   if (h === "visita-nueva") { closeSheet(); openForm(null); return; }
   if (h.startsWith("visita-")) { closeSheet(); openVisita(h.slice(7)); return; }
@@ -672,6 +766,7 @@ function route() {
   VIEWS.forEach(v => { $("#v-" + v).hidden = v !== S.view; });
   $$(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.go === S.view));
   if (S.view === "buscar") setTimeout(() => $("#q").focus(), 50);
+  if (S.view === "viajes") renderViajes(); else if (S.view === "inicio") renderTripHome();
   window.scrollTo(0, 0);
 }
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else route(); }
@@ -1160,9 +1255,11 @@ function reportArt(a) { S.pendingArt = a; const open = V.list.find(v => v.estado
 
 /* panel (visita, formulario, editor) */
 function showPanel(title) { $("#panel").hidden = false; document.documentElement.style.overflow = "hidden"; $("#pTitle").textContent = title; $("#panel").scrollTop = 0; }
-function closePanel() { const p = $("#panel"); if (p.hidden) return; stopDict(); if (V.idCtl) V.idCtl.abort(); if (V.resCtl) V.resCtl.abort(); p.hidden = true; document.documentElement.style.overflow = ""; V.mode = ""; V.E = null; V.pendingEdit = null; }
+function closePanel() { const p = $("#panel"); if (p.hidden) return; stopDict(); if (V.idCtl) V.idCtl.abort(); if (V.resCtl) V.resCtl.abort(); p.hidden = true; document.documentElement.style.overflow = ""; V.mode = ""; TV.mode = ""; V.E = null; V.pendingEdit = null; }
 function foot(html) { $("#pFoot").hidden = !html; $("#pFootIn").innerHTML = html || ""; }
 $("#pBack").addEventListener("click", () => {
+  if (TV.mode === "gasto") { location.replace("#viaje-" + TV.cur); return; }
+  if (TV.mode === "viaje") { location.replace("#viajes"); return; }
   if (V.mode === "form" && V.formVid) { openVisita(V.formVid); return; }
   if (V.mode === "form") { S.pendingArt = null; back("visitas"); return; }
   if (V.mode === "edit") { const vid = (V.E && V.E.vid) || (V.pendingEdit && V.pendingEdit.vid) || V.cur; V.E = null; S.pendingArt = null; location.replace("#visita-" + vid); return; }
@@ -1893,13 +1990,420 @@ if ("serviceWorker" in navigator) {
 }
 
 /* ---------- pintar todo ---------- */
+/* ---------- viajes (15-12-2026): viajes.json que deja el PC cada día (correo de Thunderbird + Plan de Viajes PA&CR) ----------
+   Guía del viaje (ruta, vuelos, día a día, lugares con Maps, reservas, QR), choques y avisos (al calendario del teléfono en .ics),
+   lista «Antes de salir», dietas estimadas (se pueden corregir) y gastos con foto de la factura, resumen para la liquidación y
+   «Preparar visita» en los días de trabajo. Todo se guarda solo en el teléfono. */
+const TV = {data: null, src: "", cur: null, mode: "", gastos: [], gunsub: null, gFor: null, gLoaded: false, gid: null, chk: {}, die: {}, foto: null, fotoNew: null};
+const PLANE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>';
+const RECEIPT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/></svg>';
+const GTIPOS = ["Taxi / Uber", "Comida", "Combustible", "Peaje / parqueo", "Equipaje", "Hotel (extras)", "Otros"];
+const MONEDAS = ["USD", "DOP", "CRC", "EUR"];
+const DSEM = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MESC = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const dtp = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null; };
+const hm = s => /[T ]\d{2}:\d{2}/.test(s || "") ? String(s).slice(11, 16) : "";
+const diaL = s => { const d = dtp(s); return d ? `${DSEM[d.getDay()]} ${d.getDate()} ${MESC[d.getMonth()]}` : ""; };
+function rangoL(a, b) {
+  const x = dtp(a), y = dtp(b); if (!x) return "";
+  if (!y || String(a).slice(0, 10) === String(b).slice(0, 10)) return diaL(a);
+  return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear() ? `${DSEM[x.getDay()]} ${x.getDate()} – ${DSEM[y.getDay()]} ${y.getDate()} ${MESC[y.getMonth()]}` : `${diaL(a)} – ${diaL(b)}`;
+}
+function relDia(s) {
+  const d = dtp(s); if (!d) return ""; const t = new Date(); t.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const n = Math.round((x - t) / 864e5); return n === 0 ? "Hoy" : n === 1 ? "Mañana" : n === -1 ? "Ayer" : diaL(s);
+}
+function estadoV(v) {
+  const now = new Date(), a = dtp(v.desde), b = dtp(v.hasta); if (!a || !b) return ["", "ok", "pasado"]; b.setHours(23, 59);
+  if (now > b) return ["Pasado", "ok", "pasado"];
+  if (now >= a) return ["En curso", "good", "curso"];
+  const n = Math.ceil((a - now) / 864e5); return [n <= 1 ? "Mañana" : `En ${n} días`, "open", "prox"];
+}
+const viajes = () => (TV.data && Array.isArray(TV.data.viajes)) ? TV.data.viajes : [];
+const viajeId = id => viajes().find(v => v.id === id);
+const telHref = t => "tel:" + String(t || "").replace(/[^\d+]/g, "");
+const capi = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+async function bootViajes() {
+  const c = await idbGet("viajes");
+  if (c && c.data && c.data.tipo === "viajes") { TV.data = c.data; TV.src = c.src || ""; }
+  TV.chk = (await idbGet("viajes_chk")) || {}; TV.die = (await idbGet("viajes_dietas")) || {};
+  renderViajes(); renderTripHome();
+  if (TV.mode === "viaje") renderViaje();
+}
+async function setViajes(d) {
+  if (!d || d.tipo !== "viajes" || !Array.isArray(d.viajes)) throw new Error("Este archivo no es viajes.json.");
+  TV.data = d; TV.src = "cargados el " + new Date().toLocaleDateString("es-ES");
+  await idbSet("viajes", {data: d, src: TV.src});
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  renderViajes(); renderTripHome();
+  const n = viajes().filter(v => estadoV(v)[2] !== "pasado").length;
+  toast(`Viajes guardados en el teléfono: ${n} ${n === 1 ? "viaje próximo" : "viajes próximos"}.`);
+}
+$("#viFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try { const d = JSON.parse(await f.text()); await setViajes(d); }
+  catch (e) { toast(e instanceof SyntaxError ? "No es un JSON válido: elige viajes.json de OneDrive, «MI CLEAN movil»." : (e.message || "No se pudo abrir el archivo.")); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-viaje]"); if (b) { location.hash = "viaje-" + b.dataset.viaje; }
+});
+
+/* eventos del viaje (reservas + avisos), en orden */
+function eventos(v) {
+  const E = [];
+  (v.items || []).forEach(it => {
+    if (it.t === "vuelo") E.push({w: it.ini, k: "vuelo", txt: `Vuelo ${it.num} ${it.de} → ${it.a}`,
+      det: [it.term_de ? "sale de la " + it.term_de : "", it.fin ? "llega a las " + hm(it.fin) + (it.term_a ? " a la " + it.term_a : "") : "", it.loc ? "localizador " + it.loc : ""].filter(Boolean).join(" · ")});
+    else if (it.t === "hotel") E.push({w: it.ini, k: "hotel", txt: `Check-in en ${it.nombre}`, det: [it.desayuno ? "con desayuno" : "", it.conf ? "conf. " + it.conf : ""].filter(Boolean).join(" · ")});
+    else if (it.t === "otro" && it.ini) E.push({w: it.ini, k: "otro", txt: it.nombre, det: it.conf ? "código " + it.conf : ""});
+  });
+  (v.avisos || []).forEach(a => E.push({w: a.cuando, k: a.nivel === "choque" ? "choque" : (a.tipo || "aviso"), txt: a.txt, det: a.det || "", av: a}));
+  return E.filter(e => e.w).sort((a, b) => a.w < b.w ? -1 : a.w > b.w ? 1 : (a.k === "choque" ? -1 : 1));
+}
+function siguientes(v, n) { const lim = new Date(Date.now() - 20 * 60e3); return eventos(v).filter(e => { const d = dtp(e.w); return d && d >= lim && e.k !== "reserva"; }).slice(0, n); }
+const evRow = (e, rel, corto) => `<div class="tl-r${e.k === "choque" ? " crit" : ""}"><span class="tn-t">${rel ? `<small>${esc(relDia(e.w))}</small>` : ""}${esc(hm(e.w) || (rel ? "" : "Día"))}</span><span><b>${esc(e.txt)}</b>${e.det && !corto ? `<span class="small tx2"> · ${esc(e.det)}</span>` : ""}</span></div>`;
+function nowCard(v, home) {
+  const [lab, cls] = estadoV(v), s = siguientes(v, home ? 2 : 3);
+  return `<button type="button" class="card trip-now" data-viaje="${esc(v.id)}"><span class="tn-h">${PLANE_SVG}<b>${esc(v.titulo)}</b><span class="chip ${cls}">${esc(lab)}</span></span>
+    ${s.length ? `<span class="small tx2">Lo siguiente${v.n_choques ? ` · <span class="crit-t">${v.n_choques} ${v.n_choques === 1 ? "choque" : "choques"}</span>` : ""}</span>` + s.map(e => evRow(e, true, true)).join("") : '<span class="small tx2">No hay nada más en las reservas.</span>'}</button>`;
+}
+function tripCard(v) {
+  const [lab, cls] = estadoV(v), it = v.items || [], nv = it.filter(i => i.t === "vuelo").length;
+  return `<button type="button" class="vcard" data-viaje="${esc(v.id)}"><span class="vt"><b>${esc(v.titulo)}</b><span class="chip ${cls}">${esc(lab)}</span></span>
+    <span class="small tx2">${esc(rangoL(v.desde, v.hasta))}${v.sub ? " · " + esc(v.sub) : ""}</span>
+    ${(v.ruta || []).length ? `<span class="small tx2">${v.ruta.map(esc).join(" → ")}</span>` : ""}
+    <span class="chips">${v.n_choques && estadoV(v)[2] !== "pasado" ? `<span class="chip crit">${v.n_choques} ${v.n_choques === 1 ? "choque" : "choques"}</span>` : ""}${nv ? `<span class="chip">${nv} ${nv === 1 ? "vuelo" : "vuelos"}</span>` : '<span class="chip warn">Sin vuelos todavía</span>'}${it.some(i => i.t === "hotel") ? '<span class="chip">Hotel</span>' : ""}${it.some(i => i.t === "coche") ? '<span class="chip">Coche</span>' : ""}</span></button>`;
+}
+function renderTripHome() {
+  const el = $("#tripHome"); if (!el) return;
+  const v = viajes().filter(x => { const e = estadoV(x)[2]; return e === "curso" || (e === "prox" && (dtp(x.desde) - new Date()) / 864e5 <= 7); })
+    .sort((a, b) => a.desde.localeCompare(b.desde))[0];
+  el.innerHTML = v ? nowCard(v, true) : "";
+}
+function renderViajes() {
+  const d = TV.data, c = $("#viCard"); if (!c) return;
+  c.classList.toggle("off", !d);
+  if (!d) {
+    $("#viTitle").textContent = "Todavía no hay viajes en este teléfono";
+    $("#viSub").innerHTML = "Pulsa <b>Cargar viajes</b> y elige <b>viajes.json</b> (OneDrive, carpeta «MI CLEAN movil»).";
+    ["#viNow", "#viList", "#viPast", "#viMas"].forEach(s => { $(s).innerHTML = ""; }); $("#viH").hidden = true; $("#viPastH").hidden = true; return;
+  }
+  const rev = String(d.revisado || d.gen || ""), dr = dtp(rev), dias = dr ? Math.floor((Date.now() - dr) / 864e5) : 0;
+  $("#viTitle").textContent = rev ? `Correo revisado el ${rev.slice(8, 10)}/${rev.slice(5, 7)} a las ${rev.slice(11, 16)}` : "Viajes";
+  $("#viSub").innerHTML = `${esc(d.fuente || "")} · ${esc(TV.src)}${dias >= 2 ? ` · <span class="crit-t">hace ${dias} días: carga el viajes.json nuevo</span>` : ""}`;
+  const vs = viajes(), act = vs.filter(v => estadoV(v)[2] !== "pasado").sort((a, b) => a.desde.localeCompare(b.desde)),
+    pas = vs.filter(v => estadoV(v)[2] === "pasado").sort((a, b) => b.desde.localeCompare(a.desde));
+  const first = act[0], near = first && (estadoV(first)[2] === "curso" || (dtp(first.desde) - new Date()) / 864e5 <= 7);
+  $("#viNow").innerHTML = near ? nowCard(first) : "";
+  $("#viH").hidden = false;
+  $("#viList").innerHTML = act.length ? act.map(tripCard).join("") : emptyHtml("No hay viajes próximos en tu correo ni en el Plan de Viajes.");
+  $("#viPastH").hidden = !pas.length; $("#viPast").innerHTML = pas.map(tripCard).join("");
+  let m = "";
+  (d.avisos_fuente || []).forEach(a => { m += `<div class="banner">${esc(a)}</div>`; });
+  if ((d.sin_leer || []).length) m += `<div class="card"><b>${d.sin_leer.length} ${d.sin_leer.length === 1 ? "correo de viaje que no he sabido leer" : "correos de viaje que no he sabido leer"}</b>
+    <div class="small tx2" style="margin:4px 0 6px">Están en el PC, en MI CLEAN auto › Viajes › sin leer. Pásaselos a Claude para que aprenda a leerlos.</div>
+    ${d.sin_leer.slice(-6).reverse().map(s => `<div class="mailrow"><b>${esc(s.asunto || "(sin asunto)")}</b><br><span class="small tx2">${esc(s.fecha || "")} · ${esc(s.de || "")}</span></div>`).join("")}</div>`;
+  $("#viMas").innerHTML = m;
+}
+
+/* un viaje */
+function openViaje(id) {
+  stopDict(); TV.mode = "viaje"; TV.cur = id; V.mode = ""; V.E = null;
+  const v = viajeId(id); showPanel(v ? v.titulo : "Viaje"); renderViaje();
+}
+const legHtml = f => `<div class="leg"><div class="small tx2">${esc(diaL(f.ini))} · ${esc(f.cia || "")} ${esc(f.num)}${f.solo_mano ? " · solo equipaje de mano" : ""}</div>
+  <div class="lt">${esc(f.de)} ${esc(hm(f.ini))} <span>→</span> ${esc(f.a)} ${esc(hm(f.fin))}</div>
+  <div class="small tx2">${[f.term_de ? "Sale de la " + f.term_de : "", f.term_a ? "llega a la " + f.term_a : "", f.loc ? "localizador " + f.loc : ""].filter(Boolean).map(esc).join(" · ")}</div></div>`;
+function mapsUrl(L, dir) {
+  const q = L.geo && L.geo.length === 2 ? L.geo.join(",") : (L.maps || L.nombre || "");
+  return (dir ? "https://www.google.com/maps/dir/?api=1&destination=" : "https://www.google.com/maps/search/?api=1&query=") + encodeURIComponent(q);
+}
+function lugarHtml(L) {
+  const k = {hotel: "Hotel", trabajo: "Trabajo", coche: "Coche de alquiler"}[L.t] || "";
+  const f = String(L.fechas || "").split("→").map(s => s.trim());
+  return `<div class="card lug"><span class="small tx2">${esc(k)}${f[0] ? " · " + esc(rangoL(f[0], f[1] || f[0])) + (hm(f[0]) ? " " + esc(hm(f[0])) : "") : ""}</span><b>${esc(L.nombre)}</b>
+    ${L.dir ? `<span class="small">${esc(L.dir)}</span>` : ""}${L.conf || L.desayuno ? `<span class="small tx2">${L.conf ? "Conf. " + esc(L.conf) : ""}${L.desayuno ? (L.conf ? " · " : "") + "con desayuno" : ""}</span>` : ""}
+    <div class="btns"><a class="btn sm" href="${esc(mapsUrl(L))}" target="_blank" rel="noopener">Ver en Maps</a><a class="btn sm" href="${esc(mapsUrl(L, 1))}" target="_blank" rel="noopener">Cómo llegar</a>${L.tel ? `<a class="btn sm" href="${esc(telHref(L.tel))}">Llamar</a>` : ""}</div></div>`;
+}
+const visitaDe = x => V.list.find(y => y.fecha === x.fecha && (PLACE[x.lugar] ? y.lugar === x.lugar : (y.lugar === "OTRO" && y.lugarN === x.lugarN)));
+function diaHtml(v) {
+  const by = {};
+  eventos(v).filter(e => e.k !== "reserva").forEach(e => { (by[e.w.slice(0, 10)] ??= {e: [], v: []}).e.push(e); });
+  (v.visitas || []).forEach((x, i) => { (by[x.fecha] ??= {e: [], v: []}).v.push([x, i]); });
+  const ks = Object.keys(by).sort();
+  if (!ks.length) return '<div class="small muted">Todavía no hay reservas.</div>';
+  return ks.map(d => `<div class="day"><div class="dh">${esc(diaL(d))}</div>${by[d].v.map(([x, i]) => { const ex = visitaDe(x);
+    return `<div class="tl-r work"><span class="tn-t">Trabajo</span><span><b>${esc(x.lugarN)}</b><span class="small tx2"> · ${esc(x.motivo || "")}</span><br>
+      <button type="button" class="btn sm" data-prep="${i}">${ex ? "Abrir la visita" : "Preparar visita"}</button></span></div>`; }).join("")}${by[d].e.map(e => evRow(e)).join("")}</div>`).join("");
+}
+/* dietas aprobadas por Tu Viaje (correo «Cálculo de dietas») y coste del viaje (resumen de gestión) · 15-12-2026 */
+const dieC = c => String(c || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim();
+const dieOrd = c => { const i = ["desayuno", "almuerzo", "cena", "gastos", "traslado"].findIndex(k => String(c).toLowerCase().startsWith(k)); return i < 0 ? 9 : i; };
+const fmtImp = x => fmtN(+x || 0, (+x || 0) % 1 ? 2 : 0);
+const totMon = L => { const t = {}; L.forEach(([m, x]) => { t[m || ""] = (t[m || ""] || 0) + (+x || 0); }); return Object.entries(t).map(([m, x]) => fmtImp(x) + " " + esc(m)).join(" + "); };
+function agenciaHtml(v) {
+  const A = (v.dietas || {}).agencia || []; if (!A.length) return "";
+  const filas = A.map(a => `<tr class="grp"><td colspan="3"><b>${esc(a.destino || "Dietas")}</b></td><td class="n"><b>${fmtImp(a.total)} ${esc(a.moneda || "")}</b></td></tr>` +
+    (a.lineas || []).filter(l => +l.monto > 0).sort((x, y) => dieOrd(x.c) - dieOrd(y.c)).map(l =>
+      `<tr><td>${esc(dieC(l.c))}</td><td class="n">${fmtN(+l.n)}</td><td class="n">${fmtImp(l.imp)}</td><td class="n">${fmtImp(l.monto)}</td></tr>`).join("")).join("");
+  return `<div class="card"><b>Dietas aprobadas por Tu Viaje</b><div class="tw" style="margin-top:6px"><table class="ct ag"><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead>
+    <tbody>${filas}</tbody><tfoot><tr><td colspan="3"><b>Total aprobado</b></td><td class="n"><b>${totMon(A.map(a => [a.moneda, a.total]))}</b></td></tr></tfoot></table></div>
+    <div class="small muted" style="margin-top:6px">Del correo «Cálculo de dietas» de Tu Viaje: es lo que te pagan.${(v.dietas.paises || []).length ? " La estimación de abajo sirve para comprobarlo." : ""}</div></div>`;
+}
+function costesHtml(v) {
+  const O = ["Billete", "Hotel", "Coche", "Dieta"], C = (v.costes || []).slice().sort((a, b) => ((O.indexOf(a.tipo) + 9) % 9 - (O.indexOf(b.tipo) + 9) % 9) || String(a.ini).localeCompare(String(b.ini)));
+  if (!C.length) return "";
+  const rows = C.map(c => `<tr><td><b>${esc(c.tipo || "")}</b><span class="sub2">${esc([c.desc, c.fin && c.fin !== c.ini ? rangoL(c.ini, c.fin) : diaL(c.ini)].filter(Boolean).join(" · "))}</span></td><td class="n">${fmtImp(c.importe)} ${esc(c.moneda || "")}</td></tr>`).join("");
+  return `<h2>Coste del viaje</h2><div class="card"><div class="tw"><table class="ct res co"><tbody>${rows}</tbody><tfoot><tr><td><b>Total</b></td><td class="n"><b>${totMon(C.map(c => [c.moneda, c.importe]))}</b></td></tr></tfoot></table></div>
+    <div class="small muted" style="margin-top:6px">Resumen de gestión de Tu Viaje (lo que paga la empresa). Si una moneda no cuadra, sale en «Antes de salir».</div></div>`;
+}
+function dietasHtml(v) {
+  const D = v.dietas, ag = agenciaHtml(v);
+  if (!D || !(D.paises || []).length) return ag || '<div class="card small tx2">Sin dietas: en este viaje no hay días fuera de casa.</div>';
+  const E = TV.die[v.id] || {}, P = D.precios || {}, K = ["desayuno", "almuerzo", "cena", "varios"]; let tot = 0;
+  const rows = D.paises.map(p => {
+    const e = E[p.pais] || {}; let t = 0;
+    const cells = K.map(k => { const n = e[k] ?? p[k] ?? 0; t += n * (P[k] || 0);
+      return `<td class="n"><input class="num-in" type="number" min="0" max="60" inputmode="numeric" value="${n}" data-die="${esc(p.pais)}|${k}" aria-label="${capi(k)} en ${esc(p.pais)}"></td>`; }).join("");
+    tot += t; return `<tr><td>${esc(p.pais)}</td>${cells}<td class="n"><b data-dtot="${esc(p.pais)}">${fmtN(t)}</b></td></tr>`;
+  }).join("");
+  return ag + `<div class="card">${ag ? '<b>Estimación de la app</b>' : ""}<div class="tw"${ag ? ' style="margin-top:6px"' : ""}><table class="ct die"><thead><tr><th></th>${K.map(k => `<th class="n">${capi(k)}<br><span class="sub">${fmtN(P[k] || 0)}</span></th>`).join("")}<th class="n">${esc(D.moneda || "")}</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot><tr><td colspan="5"><b>Total dietas</b></td><td class="n"><b id="dieTot">${fmtN(tot)} ${esc(D.moneda || "")}</b></td></tr></tfoot></table></div>
+    <div class="small muted" style="margin-top:6px">${esc(D.nota || "")} Puedes corregir las cantidades: se guardan en el teléfono.</div></div>`;
+}
+function dieTotal(v) {
+  const D = v.dietas || {}, E = TV.die[v.id] || {}, P = D.precios || {}, K = ["desayuno", "almuerzo", "cena", "varios"];
+  const filas = (D.paises || []).map(p => { const e = E[p.pais] || {}, c = {}; K.forEach(k => { c[k] = +(e[k] ?? p[k] ?? 0); });
+    return Object.assign({pais: p.pais, total: K.reduce((s, k) => s + c[k] * (P[k] || 0), 0)}, c); });
+  return {filas, total: filas.reduce((s, f) => s + f.total, 0), moneda: D.moneda || "", P};
+}
+function resHtml(v) {
+  const rows = (v.items || []).filter(i => i.t !== "cita").map(i => {
+    const que = i.t === "vuelo" ? `Vuelo ${i.num} ${i.de} → ${i.a} · ${diaL(i.ini)}` : i.t === "hotel" ? `${i.nombre} · ${rangoL(i.ini, i.fin)}` :
+      i.t === "coche" ? `Coche ${i.empresa || ""} · ${rangoL(i.ini, i.fin)}` : `${i.nombre || "Reserva"}${i.ini ? " · " + diaL(i.ini) : ""}`;
+    const code = i.loc || i.conf || "";
+    const nota = i.resumen ? "Del resumen de la agencia: falta el bono" : i.horas_aprox ? "Horas aproximadas: confírmalas en el bono" : "";
+    return `<tr><td>${esc(que)}${nota ? `<span class="sub2">${esc(nota)}</span>` : ""}</td><td class="n">${code ? `<b>${esc(code)}</b>` : "–"}${i.qr && code ? ` <button type="button" class="btn sm" data-qr="${esc(code)}">QR</button>` : ""}${i.loc_agencia ? `<span class="sub2">agencia ${esc(i.loc_agencia)}</span>` : ""}</td></tr>`;
+  }).join("");
+  return rows ? `<div class="tw"><table class="ct res"><tbody>${rows}</tbody></table></div>` : '<div class="small muted">Todavía no hay reservas en el correo.</div>';
+}
+function renderViaje() {
+  const v = viajeId(TV.cur), B = $("#pBody");
+  if (!v) { B.innerHTML = TV.data ? emptyHtml("No encuentro este viaje. Carga otra vez viajes.json.") : `<div class="small muted"><span class="spin"></span>Cargando…</div>`; foot(""); return; }
+  const [lab, cls, est] = estadoV(v), it = v.items || [], vuelos = it.filter(i => i.t === "vuelo");
+  const ruta = (v.ruta || []).map((r, i, a) => `<li class="${i === 0 || i === a.length - 1 ? "home" : ""}">${esc(r)}</li>`).join('<li class="ar" aria-hidden="true">→</li>');
+  let h = `<div class="card"><div class="vt2"><b class="pfn">${esc(v.titulo)}</b><span class="chip ${cls}">${esc(lab)}</span></div>
+    <div class="small tx2">${esc(rangoL(v.desde, v.hasta))}${v.sub ? " · " + esc(v.sub) : ""}</div>
+    ${ruta ? `<ol class="ruta" aria-label="Ruta">${ruta}</ol>` : ""}${vuelos.map(legHtml).join("")}
+    ${!vuelos.length ? '<div class="small tx2" style="margin-top:8px">Todavía no hay vuelos en el correo. Cuando lleguen los de la agencia, el viaje se completa solo.</div>' : ""}</div>`;
+  if (est !== "pasado") { const s = siguientes(v, 4); if (s.length) h += `<h2>Lo siguiente</h2><div class="card tl">${s.map(e => evRow(e, true)).join("")}</div>`; }
+  const ch = (v.avisos || []).filter(a => a.nivel === "choque");
+  if (ch.length) h += `<h2>Choques</h2>` + ch.map(a => `<div class="card choque"><b>${esc(a.txt)}</b>${a.det ? `<div class="small">${esc(a.det)}</div>` : ""}</div>`).join("");
+  if ((v.pendientes || []).length) {
+    const C = TV.chk[v.id] || {}, n = v.pendientes.filter(p => C[p.id]).length;
+    h += `<h2>Antes de salir · ${n} de ${v.pendientes.length}</h2><div class="card checks">${v.pendientes.map(p => `<label class="chk${p.nivel === "choque" ? " crit" : ""}"><input type="checkbox" data-chk="${esc(p.id)}"${C[p.id] ? " checked" : ""}><span><b>${esc(p.txt)}</b>${p.det ? `<span class="small tx2">${esc(p.det)}</span>` : ""}</span></label>`).join("")}</div>`;
+  }
+  const nav = (v.avisos || []).filter(a => a.nivel !== "info").length;
+  if (est !== "pasado" && (nav || vuelos.length)) h += `<div class="card"><b>Avisos en el calendario del teléfono</b><div class="small tx2" style="margin:4px 0 8px">${nav} avisos (check-in online, salir hacia el aeropuerto, devolver el coche, choques) y los vuelos. Así suenan aunque la app esté cerrada. Si el viaje cambia, vuelve a añadirlos.</div><button type="button" class="btn primary" id="viIcs">Añadir al calendario</button></div>`;
+  h += `<h2>Día a día</h2><div class="card tl">${diaHtml(v)}</div>`;
+  if ((v.lugares || []).length) h += `<h2>Lugares</h2>` + v.lugares.map(lugarHtml).join("");
+  h += `<h2>Dietas y gastos</h2>${dietasHtml(v)}<div class="card" id="viGastos"><div class="small muted"><span class="spin"></span>Cargando gastos…</div></div>`;
+  h += `<h2>Reservas</h2><div class="card">${resHtml(v)}</div>` + costesHtml(v);
+  if ((v.contactos || []).length) h += `<h2>Contactos</h2><div class="card">${v.contactos.map(c => `<a class="crow" href="${esc(telHref(c.tel))}"><span>${esc(c.n)}</span><b>${esc(c.tel)}</b></a>`).join("")}</div>`;
+  if ((v.correos || []).length) h += `<details class="card"><summary><b>Correos de donde sale</b> <span class="small tx2">(${v.correos.length})</span></summary>${v.correos.map(m => `<div class="mailrow"><b>${esc(m.asunto || "(sin asunto)")}</b><br><span class="small tx2">${esc(m.fecha || "")} · ${esc(m.de || "")}</span></div>`).join("")}</details>`;
+  h += `<p class="foot">Viaje de tu correo y del Plan de Viajes PA&amp;CR · revisado ${esc(String(TV.data.revisado || "").slice(0, 16))} · se guarda solo en este teléfono</p>`;
+  B.innerHTML = h; foot("");
+  B.querySelectorAll("[data-chk]").forEach(c => c.addEventListener("change", () => {
+    (TV.chk[v.id] ??= {})[c.dataset.chk] = c.checked; idbSet("viajes_chk", TV.chk);
+    const n = v.pendientes.filter(p => TV.chk[v.id][p.id]).length, h2 = c.closest(".card").previousElementSibling; if (h2) h2.textContent = `Antes de salir · ${n} de ${v.pendientes.length}`;
+  }));
+  B.querySelectorAll("[data-die]").forEach(inp => inp.addEventListener("input", () => {
+    const [p, k] = inp.dataset.die.split("|"), n = Math.max(0, Math.min(60, parseInt(inp.value, 10) || 0));
+    ((TV.die[v.id] ??= {})[p] ??= {})[k] = n; idbSet("viajes_dietas", TV.die);
+    const t = dieTotal(v); t.filas.forEach(f => { const b = B.querySelector(`[data-dtot="${CSS.escape(f.pais)}"]`); if (b) b.textContent = fmtN(f.total); });
+    $("#dieTot").textContent = fmtN(t.total) + " " + t.moneda;
+  }));
+  B.querySelectorAll("[data-prep]").forEach(b => b.addEventListener("click", () => prepVisita(v, +b.dataset.prep, b)));
+  B.querySelectorAll("[data-qr]").forEach(b => b.addEventListener("click", () => showQR(b.dataset.qr)));
+  const ic = $("#viIcs"); if (ic) ic.addEventListener("click", () => icsViaje(v));
+  subGastos(v.id); renderGastos();
+}
+
+/* preparar la visita de un día de trabajo (mismo formato que «Nueva visita») */
+async function prepVisita(v, i, btn) {
+  const x = (v.visitas || [])[i]; if (!x) return;
+  const ex = visitaDe(x); if (ex) { location.hash = "visita-" + ex.id; return; }
+  const p = PLACE[x.lugar], lugar = p ? x.lugar : "OTRO";
+  const body = {lugar, lugarN: p ? p.n : x.lugarN, mk: p ? p.mk : "", grupo: p ? p.g : "Otro", fecha: x.fecha,
+    motivo: MOTIVOS.includes(x.motivo) ? x.motivo : MOTIVOS[0], quien: LS.get("ss_quien", ""), acomp: "", act: nowIso(), viaje: v.id};
+  if (btn) { btn.disabled = true; btn.textContent = "Preparando…"; }
+  try {
+    const db = await vdb(), vid = rid("v");
+    await db.doc("visitas/" + vid).set(Object.assign(body, {estado: "abierta", resumen: "", n: 0, nRev: 0, nAcc: 0, kpis: kpiSnap(body.mk), creado: nowIso()}));
+    toast(`Visita preparada: ${body.lugarN} · ${fechaL(x.fecha)}.`); location.hash = "visita-" + vid;
+  } catch (e) { toast("No se pudo preparar la visita."); if (btn) { btn.disabled = false; btn.textContent = "Preparar visita"; } }
+}
+
+/* avisos al calendario del teléfono (.ics, horas locales de cada sitio) */
+function icsViaje(v) {
+  const pad = n => String(n).padStart(2, "0"), fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const ei = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  const fold = l => { const o = []; while (l.length > 73) { o.push(l.slice(0, 73)); l = " " + l.slice(73); } o.push(l); return o.join("\r\n"); };
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Logistica Caribe//Report the Walk//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + ei("Viaje " + v.titulo)];
+  let n = 0;
+  const ev = (ini, fin, sum, loc, desc, alarma) => {
+    const a = dtp(ini); if (!a) return; let b = dtp(fin); if (!b || b <= a) b = new Date(a.getTime() + 15 * 60e3);
+    n++; L.push("BEGIN:VEVENT", `UID:${v.id}-${n}@report-the-walk`, "DTSTAMP:" + stamp, "DTSTART:" + fmt(a), "DTEND:" + fmt(b), "SUMMARY:" + ei(sum));
+    if (loc) L.push("LOCATION:" + ei(loc)); if (desc) L.push("DESCRIPTION:" + ei(desc));
+    if (alarma) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + ei(sum), "TRIGGER:-PT0M", "END:VALARM");
+    L.push("END:VEVENT");
+  };
+  (v.items || []).forEach(i => {
+    if (i.t === "vuelo") ev(i.ini, i.fin, `Vuelo ${i.num} ${i.de} → ${i.a}`, `${i.de}${i.term_de ? " " + i.term_de : ""}`, [i.cia, i.loc ? "Localizador " + i.loc : "", i.solo_mano ? "Solo equipaje de mano" : ""].filter(Boolean).join(" · "), false);
+    if (i.t === "hotel") ev(i.ini, null, `Check-in ${i.nombre}`, i.dir || "", i.conf ? "Confirmación " + i.conf : "", false);
+  });
+  (v.avisos || []).forEach(a => ev(a.cuando, null, (a.nivel === "choque" ? "⚠ " : "") + a.txt, "", a.det || "", a.nivel !== "info"));
+  L.push("END:VCALENDAR");
+  const name = `Viaje ${v.titulo} ${v.desde}.ics`.replace(/[\\/:*?"<>|]/g, "-");
+  use("downloads").then(d => d.save({filename: name, data: L.map(fold).join("\r\n") + "\r\n"})).then(() => toast("Abre el archivo para añadir los avisos al calendario."), () => {});
+}
+
+/* QR de una reserva (Before Boarding…): qrcode.min.js de la app (sin conexión) */
+let QR_ = null;
+function loadQR() {
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  return QR_ || (QR_ = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "qrcode.min.js"; s.onload = () => window.qrcode ? res(window.qrcode) : rej(); s.onerror = () => { QR_ = null; rej(); }; document.head.appendChild(s); }));
+}
+async function showQR(code) {
+  let svg = "";
+  try {
+    const q = (await loadQR())(0, "M"); q.addData(code); q.make(); const n = q.getModuleCount(); let p = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
+    svg = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="Código QR de ${esc(code)}"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
+  } catch (e) { svg = '<div class="small tx2">No pude dibujar el QR aquí: enseña el código.</div>'; }
+  const d = document.createElement("div"); d.className = "dlg";
+  d.innerHTML = `<div class="card qrbox" role="dialog" aria-modal="true" aria-label="QR de la reserva">${svg}<div class="code" style="text-align:center">${esc(code)}</div><button type="button" class="btn primary">Cerrar</button></div>`;
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) d.remove(); });
+  document.body.appendChild(d);
+}
+
+/* gastos con foto de la factura (base de datos de la app: viajes/<viaje>/gastos) */
+function subGastos(tid) {
+  if (TV.gFor === tid) return;
+  if (TV.gunsub) TV.gunsub();
+  TV.gFor = tid; TV.gastos = []; TV.gLoaded = false; TV.gunsub = null;
+  vdb().then(db => {
+    if (TV.gFor !== tid) return;
+    TV.gunsub = db.collection(`viajes/${tid}/gastos`).onSnapshot(s => {
+      TV.gastos = s.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data())).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado).localeCompare(String(b.creado)));
+      TV.gLoaded = true;
+      if (TV.mode === "viaje") renderGastos(); else if (TV.mode === "gasto" && TV.waitG) { TV.waitG = false; renderGasto(); }
+    }, () => { TV.gLoaded = true; if (TV.mode === "viaje") renderGastos(); });
+  });
+}
+function renderGastos() {
+  const el = $("#viGastos"); if (!el) return;
+  if (!TV.gLoaded) return;
+  const G = TV.gastos, tot = {}; G.forEach(g => { tot[g.moneda] = (tot[g.moneda] || 0) + (+g.importe || 0); });
+  el.innerHTML = `<div class="vt2"><b>Gastos del viaje</b><span class="small tx2">${Object.entries(tot).map(([m, x]) => fmtN(x, 2) + " " + esc(m)).join(" · ")}</span></div>
+    ${G.length ? `<div class="glist">${G.map(g => `<button type="button" class="grow" data-gasto="${esc(g.id)}">${g.foto ? `<img class="gph" data-ph="${esc(g.foto)}" alt="">` : `<span class="gph none">${RECEIPT_SVG}</span>`}<span class="gm"><b>${esc(g.tipo || "Gasto")}</b><span class="small tx2">${esc(diaL(g.fecha))}${g.nota ? " · " + esc(g.nota) : ""}${g.fiscal ? " · crédito fiscal" : ""}</span></span><b class="num">${fmtN(+g.importe || 0, 2)} ${esc(g.moneda || "")}</b></button>`).join("")}</div>`
+      : '<div class="small muted" style="margin-top:4px">Todavía no hay gastos. Haz una foto de cada factura: taxi, comida, combustible, peajes…</div>'}
+    <div class="btns" style="margin-top:10px"><button type="button" class="btn primary" id="gNew">Añadir gasto</button><button type="button" class="btn" id="gLiq">Resumen para la liquidación</button></div>`;
+  $("#gNew").onclick = () => { location.hash = `gasto-${TV.cur}~nuevo`; };
+  $("#gLiq").onclick = () => liquidacion(viajeId(TV.cur), $("#gLiq"));
+  el.querySelectorAll("[data-gasto]").forEach(b => b.addEventListener("click", () => { location.hash = `gasto-${TV.cur}~${b.dataset.gasto}`; }));
+}
+function openGasto(tid, gid) {
+  stopDict(); TV.mode = "gasto"; TV.cur = tid; TV.gid = gid; TV.fotoNew = null; V.mode = ""; V.E = null;
+  showPanel(gid ? "Editar gasto" : "Nuevo gasto"); subGastos(tid);
+  if (gid && !TV.gLoaded) { TV.waitG = true; $("#pBody").innerHTML = `<div class="small muted"><span class="spin"></span>Cargando…</div>`; foot(""); return; }
+  renderGasto();
+}
+function renderGasto() {
+  const v = viajeId(TV.cur), gid = TV.gid, g = gid ? TV.gastos.find(x => x.id === gid) : null;
+  if (gid && !g) { $("#pBody").innerHTML = emptyHtml("No encuentro este gasto. Puede que se haya borrado."); foot(""); return; }
+  const o = g || {}; TV.foto = o.foto || null;
+  const hoy = todayIso(), fdef = v && hoy >= v.desde && hoy <= v.hasta ? hoy : (v ? v.desde : hoy);
+  const mon = o.moneda || LS.get("ss_gmon", "USD");
+  $("#pBody").innerHTML = `<div class="card gfoto"><div id="gPrev">${o.foto ? `<img data-ph="${esc(o.foto)}" alt="Foto de la factura">` : '<div class="small tx2">Sin foto de la factura.</div>'}</div>
+      <div class="btns" style="margin-top:8px"><label class="btn primary" for="gCam">Foto de la factura</label><input class="hide" type="file" id="gCam" accept="image/*" capture="environment"><label class="btn" for="gGal">Galería</label><input class="hide" type="file" id="gGal" accept="image/*"></div></div>
+    <form class="card fgrid" id="gForm">
+      <label class="fl"><span>Tipo</span><select class="field" id="gTipo">${GTIPOS.map(t => `<option${o.tipo === t ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <div class="g2"><label class="fl"><span>Importe</span><input class="field" id="gImp" inputmode="decimal" value="${o.importe != null ? esc(String(o.importe).replace(".", ",")) : ""}" placeholder="0,00"></label>
+        <label class="fl"><span>Moneda</span><select class="field" id="gMon">${MONEDAS.concat(MONEDAS.includes(mon) ? [] : [mon]).map(m => `<option${m === mon ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label></div>
+      <label class="fl"><span>Fecha</span><input class="field" type="date" id="gFecha" value="${esc(o.fecha || fdef)}"></label>
+      <label class="chk"><input type="checkbox" id="gFiscal"${o.fiscal ? " checked" : ""}><span><b>Factura con crédito fiscal</b><span class="small tx2">Lo que no se justifica de las dietas tributa por nómina.</span></span></label>
+      <div class="fl"><span>Nota</span><div class="fwrap"><input class="field" id="gNota" aria-label="Nota" value="${esc(o.nota || "")}" placeholder="p. ej. Uber hotel → Zona 1">${micHtml()}</div><span class="partial"></span></div>
+    </form>`;
+  const pick = async ev => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    try { TV.fotoNew = await compress(f); $("#gPrev").innerHTML = `<img src="${URL.createObjectURL(TV.fotoNew)}" alt="Foto de la factura">`; }
+    catch (e) { toast("No pude leer la foto."); }
+  };
+  $("#gCam").onchange = pick; $("#gGal").onchange = pick;
+  $("#gForm").onsubmit = e => { e.preventDefault(); saveGasto(); };
+  foot(`<button type="button" class="btn primary" id="gSave">Guardar</button>${gid ? '<button type="button" class="btn" id="gDel">Borrar</button>' : ""}`);
+  $("#gSave").onclick = saveGasto; if (gid) $("#gDel").onclick = delGasto;
+}
+async function saveGasto() {
+  const btn = $("#gSave"); if (!btn || btn.disabled) return;
+  const imp = parseFloat(String($("#gImp").value).replace(/\./g, "").replace(",", ".")) || parseFloat($("#gImp").value) || 0;
+  if (!imp && !TV.fotoNew && !TV.foto) { toast("Pon el importe o haz la foto de la factura."); $("#gImp").focus(); return; }
+  btn.disabled = true; btn.textContent = "Guardando…";
+  try {
+    const db = await vdb(), A = await use("assets");
+    let foto = TV.foto;
+    if (TV.fotoNew && A) { const r = await A.upload(TV.fotoNew); if (foto) { try { await A.delete(foto); } catch (e) {} } foto = r.id; }
+    const gid = TV.gid || rid("g"), old = TV.gid ? TV.gastos.find(x => x.id === TV.gid) || {} : {};
+    const body = {tipo: $("#gTipo").value, importe: imp, moneda: $("#gMon").value, fecha: $("#gFecha").value || todayIso(), fiscal: $("#gFiscal").checked,
+      nota: $("#gNota").value.trim(), foto: foto || "", act: nowIso(), creado: old.creado || nowIso()};
+    LS.set("ss_gmon", body.moneda);
+    await db.doc(`viajes/${TV.cur}/gastos/${gid}`).set(body);
+    toast("Gasto guardado."); location.replace("#viaje-" + TV.cur);
+  } catch (e) { toast("No se pudo guardar el gasto."); btn.disabled = false; btn.textContent = "Guardar"; }
+}
+async function delGasto() {
+  if (!confirmLite("¿Borrar este gasto y su foto?")) return;
+  try {
+    const g = TV.gastos.find(x => x.id === TV.gid), db = await vdb(), A = await use("assets");
+    if (g && g.foto && A) { try { await A.delete(g.foto); } catch (e) {} }
+    await db.doc(`viajes/${TV.cur}/gastos/${TV.gid}`).delete(); toast("Gasto borrado."); location.replace("#viaje-" + TV.cur);
+  } catch (e) { toast("No se pudo borrar."); }
+}
+function confirmLite(msg) { const b = $("#gDel"); if (b && b.dataset.sure === "1") return true; if (b) { b.dataset.sure = "1"; b.textContent = "Toca otra vez para borrar"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "Borrar"; } }, 4000); } toast(msg); return false; }
+
+/* resumen para la liquidación (HTML con dietas, gastos y fotos de las facturas) */
+async function liquidacion(v, btn) {
+  if (!v) return;
+  if (btn) { btn.disabled = true; btn.textContent = "Preparando…"; }
+  try {
+    const t = dieTotal(v), G = TV.gastos, tot = {}; G.forEach(g => { tot[g.moneda] = (tot[g.moneda] || 0) + (+g.importe || 0); });
+    const fotos = await Promise.all(G.map(g => g.foto ? thumbData(g.foto, 1280, 0.8) : Promise.resolve("")));
+    const K = ["desayuno", "almuerzo", "cena", "varios"], e = esc;
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquidación · ${e(v.titulo)}</title>
+<style>body{font:14px/1.45 "Segoe UI",Arial,sans-serif;color:#1f2328;max-width:900px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0 0 4px;color:#004b8b}h2{font-size:16px;margin:22px 0 6px;color:#004b8b}
+.m{color:#545a61}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e0e3e7;padding:6px 8px;text-align:left;vertical-align:top}th{color:#545a61;font-weight:600}.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700}.f{page-break-inside:avoid;margin:14px 0}.f img{max-width:100%;max-height:520px;border:1px solid #e0e3e7;border-radius:6px}footer{color:#6c727a;font-size:12px;margin-top:28px}@media print{body{margin:0}}</style></head><body>
+<h1>Liquidación de gastos · ${e(v.titulo)}</h1><div class="m">${e(rangoL(v.desde, v.hasta))}${v.sub ? " · " + e(v.sub) : ""}${(v.ruta || []).length ? " · " + e(v.ruta.join(" → ")) : ""}</div>
+${((v.dietas || {}).agencia || []).length ? `<h2>Dietas aprobadas por Tu Viaje</h2><table><thead><tr><th>Destino</th><th>Conceptos</th><th class="n">Total</th></tr></thead><tbody>${v.dietas.agencia.map(a => `<tr><td>${e(a.destino || "")}</td><td>${(a.lineas || []).filter(l => +l.monto > 0).sort((x, y) => dieOrd(x.c) - dieOrd(y.c)).map(l => e(dieC(l.c)) + " × " + fmtN(+l.n)).join(" · ")}</td><td class="n">${fmtImp(a.total)} ${e(a.moneda || "")}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Total aprobado</td><td class="n">${totMon(v.dietas.agencia.map(a => [a.moneda, a.total]))}</td></tr></tfoot></table>` : ""}
+<h2>Dietas${((v.dietas || {}).agencia || []).length ? " estimadas por la app" : ""} (${e(t.moneda)})</h2>${t.filas.length ? `<table><thead><tr><th>País</th>${K.map(k => `<th class="n">${capi(k)} (${fmtN(t.P[k] || 0)})</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${t.filas.map(f => `<tr><td>${e(f.pais)}</td>${K.map(k => `<td class="n">${f[k]}</td>`).join("")}<td class="n">${fmtN(f.total, 2)}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="5">Total dietas</td><td class="n">${fmtN(t.total, 2)} ${e(t.moneda)}</td></tr></tfoot></table>` : '<p class="m">Sin dietas.</p>'}
+<h2>Gastos con factura</h2>${G.length ? `<table><thead><tr><th>N.º</th><th>Fecha</th><th>Tipo</th><th>Nota</th><th>Crédito fiscal</th><th class="n">Importe</th></tr></thead><tbody>${G.map((g, i) => `<tr><td>${i + 1}</td><td>${e(g.fecha || "")}</td><td>${e(g.tipo || "")}</td><td>${e(g.nota || "")}</td><td>${g.fiscal ? "Sí" : "No"}</td><td class="n">${fmtN(+g.importe || 0, 2)} ${e(g.moneda || "")}</td></tr>`).join("")}</tbody><tfoot>${Object.entries(tot).map(([m, x]) => `<tr><td colspan="5">Total ${e(m)}</td><td class="n">${fmtN(x, 2)} ${e(m)}</td></tr>`).join("")}</tfoot></table>` : '<p class="m">Sin gastos apuntados.</p>'}
+${fotos.some(Boolean) ? `<h2>Facturas</h2>${G.map((g, i) => fotos[i] ? `<div class="f"><div class="m">N.º ${i + 1} · ${e(g.fecha || "")} · ${e(g.tipo || "")} · ${fmtN(+g.importe || 0, 2)} ${e(g.moneda || "")}</div><img src="${fotos[i]}" alt="Factura ${i + 1}"></div>` : "").join("")}` : ""}
+<footer>Report the Walk · Logística Caribe · uso interno · preparado el ${e(new Date().toLocaleDateString("es-ES"))}. Las dietas son una estimación: compáralas con el resumen de gestión de la agencia.</footer></body></html>`;
+    const name = `Liquidacion viaje ${v.titulo} ${v.desde}.html`.replace(/[\\/:*?"<>|]/g, "-");
+    const d = await use("downloads"); await d.save({filename: name, data: html});
+  } catch (err) { if (!err || err.code !== "declined") toast("No se pudo preparar el resumen."); }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = "Resumen para la liquidación"; } }
+}
+
 function renderAll() {
   $$(".mk button").forEach(b => { const on = b.dataset.mk === S.mk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.hidden = S.data ? !S.data.M[b.dataset.mk] : false; });
   renderData(); renderKpis(); renderRecent();
   if (!$("#v-listas").hidden || S.data) renderLists();
   if ($("#q").value) runSearch();
 }
-renderAll(); route(); boot(); startVisitas();
+renderAll(); route(); boot(); startVisitas(); bootViajes();
 </script>
 </body>
 </html>
