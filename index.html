@@ -361,6 +361,18 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 .btn svg{width:18px;height:18px}
 .good-t{color:var(--good,#0a8a00);font-weight:600}
 #rForm .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.visor{position:fixed;inset:0;z-index:85;background:#3a3a3a;display:flex;flex-direction:column}
+.vbar{display:flex;gap:6px;align-items:center;padding:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#111;color:#fff}
+.vtit{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.vbar .btn{padding:8px 11px;background:#2c2c2c;color:#fff;border-color:#555;min-width:40px}
+.vbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+.vbody canvas,.vbody img.vimg{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.vbody iframe{display:block;width:100%;height:100%;min-height:70vh;border:0;background:#fff;border-radius:4px}
+.vmsg{color:#eee;padding:16px;font-size:14px}
+.docrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.docrow svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}.docrow > span{flex:1;min-width:0;overflow-wrap:anywhere}
+.qrbtn .chip{margin-left:auto;flex:0 0 auto}
+.qrbox .btn svg{width:18px;height:18px;display:inline-block;margin:0;border-radius:0}
 #rForm .field{min-width:0;width:100%;box-sizing:border-box}
 .qrbox img.qrimg{width:min(260px,70vw);height:auto;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px;display:block;margin:0 auto}
 .qrbox img.qrimg.photo{image-rendering:auto;width:auto;max-width:100%;max-height:62vh;padding:0}
@@ -2050,12 +2062,13 @@ async function bootViajes() {
 }
 async function setViajes(d) {
   if (!d || d.tipo !== "viajes" || !Array.isArray(d.viajes)) throw new Error("Este archivo no es viajes.json.");
+  const nd = await guardarDocsViajes(d);                 // 16-12-2026: PDF / capturas completos de las reservas
   TV.data = d; TV.src = "cargados el " + new Date().toLocaleDateString("es-ES");
   await idbSet("viajes", {data: d, src: TV.src});
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
   renderViajes(); renderTripHome();
   const n = viajes().filter(v => estadoV(v)[2] !== "pasado").length;
-  toast(`Viajes guardados en el teléfono: ${n} ${n === 1 ? "viaje próximo" : "viajes próximos"}.`);
+  toast(`Viajes guardados en el teléfono: ${n} ${n === 1 ? "viaje próximo" : "viajes próximos"}${nd ? ` y ${nd} ${nd === 1 ? "documento" : "documentos"}` : ""}.`);
 }
 $("#viFile").addEventListener("change", async ev => {
   const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
@@ -2126,9 +2139,10 @@ function renderViajes() {
   const sv = manSinViaje();
   if (sv.length) m += `<div class="card"><b>Reservas añadidas en el teléfono fuera de los viajes</b><div class="small tx2" style="margin:4px 0 6px">Su fecha no cae en ningún viaje de viajes.json.</div>
     ${sv.map(x => `<div class="mailrow"><b>${esc(x.nombre || "Reserva")}</b> · ${esc(diaL(x.fecha))}${x.conf ? " · " + esc(x.conf) : ""}
-      <div class="btns" style="margin-top:4px">${tieneQR(x) ? `<button type="button" class="btn sm" data-qrm="${esc(x.id)}">QR</button>` : ""}<button type="button" class="btn sm" data-redit="${esc(x.id)}">Editar</button></div></div>`).join("")}</div>`;
+      <div class="btns" style="margin-top:4px">${tieneQR(x) ? `<button type="button" class="btn sm" data-qrm="${esc(x.id)}">QR</button>` : ""}${docBtn(docDe(x), docTxt(docDe(x)))}<button type="button" class="btn sm" data-redit="${esc(x.id)}">Editar</button></div></div>`).join("")}</div>`;
   if ((d.anadidas_sin_fecha || []).length) m += `<div class="banner">${d.anadidas_sin_fecha.length} ${d.anadidas_sin_fecha.length === 1 ? "reserva añadida en el PC no tiene" : "reservas añadidas en el PC no tienen"} fecha: ponla en Mis Informes Sarton › Viajes › «Editar…».</div>`;
   $("#viMas").innerHTML = m;
+  enlazarDocs($("#viMas"));
   $("#viMas").querySelectorAll("[data-qrm]").forEach(b => b.addEventListener("click", () => { const x = (TV.man || []).find(r => r.id === b.dataset.qrm); if (x) showQR(qrDe(x)); }));
   $("#viMas").querySelectorAll("[data-redit]").forEach(b => b.addEventListener("click", () => { location.hash = `reserva-x~${b.dataset.redit}`; }));
 }
@@ -2211,7 +2225,7 @@ function resHtml(v) {
     const code = i.loc || i.conf || "";
     const nota = i.resumen ? "Del resumen de la agencia: falta el bono" : i.horas_aprox ? "Horas aproximadas: confírmalas en el bono" : "";
     const qi = (TV.qrs || []).findIndex(x => x.conf === i.conf && x.ini === i.ini && !x.tel);
-    return `<tr><td>${esc(que)}${nota ? `<span class="sub2">${esc(nota)}</span>` : ""}</td><td class="n">${code ? `<b>${esc(code)}</b>` : "–"}${qi >= 0 ? ` <button type="button" class="btn sm" data-qri="${qi}">QR</button>` : i.qr && code ? ` <button type="button" class="btn sm" data-qr="${esc(code)}">QR</button>` : ""}${i.loc_agencia ? `<span class="sub2">agencia ${esc(i.loc_agencia)}</span>` : ""}</td></tr>`;
+    return `<tr><td>${esc(que)}${nota ? `<span class="sub2">${esc(nota)}</span>` : ""}</td><td class="n">${code ? `<b>${esc(code)}</b>` : "–"}${qi >= 0 && tieneQR(i) ? ` <button type="button" class="btn sm" data-qri="${qi}">QR</button>` : i.qr && code ? ` <button type="button" class="btn sm" data-qr="${esc(code)}">QR</button>` : ""}${docBtn(docDe(i), docTxt(docDe(i)))}${i.loc_agencia ? `<span class="sub2">agencia ${esc(i.loc_agencia)}</span>` : ""}</td></tr>`;
   }).join("") + manRows(v);
   return rows ? `<div class="tw"><table class="ct res"><tbody>${rows}</tbody></table></div>` : '<div class="small muted">Todavía no hay reservas en el correo.</div>';
 }
@@ -2255,7 +2269,8 @@ function renderViaje() {
   }));
   B.querySelectorAll("[data-prep]").forEach(b => b.addEventListener("click", () => prepVisita(v, +b.dataset.prep, b)));
   B.querySelectorAll("[data-qr]").forEach(b => b.addEventListener("click", () => showQR(b.dataset.qr)));
-  B.querySelectorAll("[data-qri]").forEach(b => b.addEventListener("click", () => { const x = (TV.qrs || [])[+b.dataset.qri]; if (x) showQR(qrDe(x)); }));
+  B.querySelectorAll("[data-qri]").forEach(b => b.addEventListener("click", () => { const x = (TV.qrs || [])[+b.dataset.qri]; if (x) { if (tieneQR(x)) showQR(qrDe(x)); else abrirDoc(docDe(x)); } }));
+  enlazarDocs(B);
   B.querySelectorAll("[data-qrm]").forEach(b => b.addEventListener("click", () => { const x = (TV.man || []).find(r => r.id === b.dataset.qrm); if (x) showQR(qrDe(x)); }));
   B.querySelectorAll("[data-redit]").forEach(b => b.addEventListener("click", () => { location.hash = `reserva-${v.id}~${b.dataset.redit}`; }));
   const vr = $("#viRes"); if (vr) vr.addEventListener("click", () => { location.hash = `reserva-${v.id}~nuevo`; });
@@ -2325,8 +2340,8 @@ async function showQR(x) {
   if (!art) art = '<div class="small tx2">No pude dibujar el QR aquí: enseña el código.</div>';
   const d = document.createElement("div"); d.className = "dlg";
   d.innerHTML = `<div class="card qrbox" role="dialog" aria-modal="true" aria-label="QR de la reserva">${o.nombre ? `<b>${esc(o.nombre)}</b>` : ""}${art}<div class="code" style="text-align:center">${esc(o.conf || "")}</div>
-    <div class="small tx2">Sube el brillo de la pantalla para el lector.</div><button type="button" class="btn primary">Cerrar</button></div>`;
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) d.remove(); });
+    <div class="small tx2">Sube el brillo de la pantalla para el lector.</div><div class="btns" style="justify-content:center">${o.doc ? `<button type="button" class="btn" data-qd="1">${DOC_SVG}Abrir ${docTxt(o.doc) === "PDF" ? "el PDF" : docTxt(o.doc) === "Captura" ? "la captura" : "el correo"}</button>` : ""}<button type="button" class="btn primary">Cerrar</button></div></div>`;
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) { d.remove(); if (e.target.closest("[data-qd]")) abrirDoc(o.doc); } });
   document.body.appendChild(d);
 }
 
@@ -2337,7 +2352,7 @@ const BD_RAW = ["qr_code", "aztec", "pdf417", "data_matrix"];
 const R_TIPOS = [["eticket|salida", "E-Ticket de Migración RD · salida"], ["eticket|entrada", "E-Ticket de Migración RD · entrada"], ["bb|", "Before Boarding"], ["otro|", "Otra reserva"]];
 const QR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
 const addDias = (iso, n) => { const d = dtp(iso); if (!d) return ""; d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const qrDe = i => ({txt: i.qr_txt || (i.qr && i.qr.t) || "", fmt: i.qr_fmt || (i.qr && i.qr.f) || "", png: i.qr_png || "", img: i.img || "", conf: i.conf || "", nombre: i.nombre || ""});
+const qrDe = i => ({txt: i.qr_txt || (i.qr && i.qr.t) || "", fmt: i.qr_fmt || (i.qr && i.qr.f) || "", png: i.qr_png || "", img: i.img || "", conf: i.conf || "", nombre: i.nombre || "", doc: docDe(i)});
 const tieneQR = i => !!(i.qr_txt || i.qr_png || i.img || (i.qr && (i.qr === true ? i.conf : i.qr.t)));
 function manDe(v) {
   const a = addDias(v.desde, -1), b = addDias(v.hasta, 1), pc = new Set((v.items || []).map(i => i.conf).filter(Boolean));
@@ -2352,20 +2367,20 @@ function etkOk(v, p) {
 }
 /* QR para enseñar en el aeropuerto: los del PC (viajes.json) y los del teléfono */
 function qrsViaje(v) {
-  const L = (v.items || []).filter(i => i.t === "otro" && tieneQR(i)).map(i => Object.assign({w: i.ini || ""}, i))
-    .concat(manDe(v).filter(tieneQR).map(m => Object.assign({w: manIni(m), tel: true}, m)));
+  const L = (v.items || []).filter(i => i.t === "otro" && (tieneQR(i) || docDe(i))).map(i => Object.assign({w: i.ini || ""}, i))
+    .concat(manDe(v).filter(m => tieneQR(m) || docDe(m)).map(m => Object.assign({w: manIni(m), tel: true}, m)));
   return L.sort((a, b) => String(a.w).localeCompare(String(b.w)));
 }
 function aeropuertoHtml(v) {
   const L = qrsViaje(v); TV.qrs = L;
   if (!L.length) return "";
-  return `<h2>Para el aeropuerto</h2><div class="card qrbtns">${L.map((x, i) => `<button type="button" class="qrbtn" data-qri="${i}">${QR_SVG}<span><b>${esc(x.nombre || "Reserva")}</b>
-    <span class="small tx2">${esc([diaL(x.w), hm(x.w), x.vuelo, x.conf].filter(Boolean).join(" · "))}</span></span></button>`).join("")}
-    <div class="small muted">Toca para enseñar el QR en grande. Sube el brillo de la pantalla para el lector.</div></div>`;
+  return `<h2>Para el aeropuerto</h2><div class="card qrbtns">${L.map((x, i) => `<button type="button" class="qrbtn" data-qri="${i}">${tieneQR(x) ? QR_SVG : DOC_SVG}<span><b>${esc(x.nombre || "Reserva")}</b>
+    <span class="small tx2">${esc([diaL(x.w), hm(x.w), x.vuelo, x.conf].filter(Boolean).join(" · "))}</span></span>${docDe(x) ? `<span class="chip">${docTxt(docDe(x))}</span>` : ""}</button>`).join("")}
+    <div class="small muted">Toca para enseñar el QR en grande (y abrir el ${L.some(x => docDe(x)) ? "documento completo" : "documento"}). Sube el brillo de la pantalla para el lector.</div></div>`;
 }
 function manRows(v) {
   return manDe(v).map(m => `<tr><td>${esc(m.nombre || "Reserva")} · ${esc(diaL(m.fecha))}${m.hora ? " " + esc(m.hora) : ""}<span class="sub2">Añadida en el teléfono${m.vuelo ? " · " + esc(m.vuelo) : ""}</span></td>
-    <td class="n">${m.conf ? `<b>${esc(m.conf)}</b>` : ""}${tieneQR(m) ? ` <button type="button" class="btn sm" data-qrm="${esc(m.id)}">QR</button>` : ""} <button type="button" class="btn sm" data-redit="${esc(m.id)}">Editar</button></td></tr>`).join("");
+    <td class="n">${m.conf ? `<b>${esc(m.conf)}</b>` : ""}${tieneQR(m) ? ` <button type="button" class="btn sm" data-qrm="${esc(m.id)}">QR</button>` : ""}${docBtn(docDe(m), docTxt(docDe(m)))} <button type="button" class="btn sm" data-redit="${esc(m.id)}">Editar</button></td></tr>`).join("");
 }
 function manEventos(v) {
   return manDe(v).map(m => ({w: m.hora ? manIni(m) : m.fecha + "T06:00", k: "otro", txt: m.nombre || "Reserva", det: [m.vuelo, m.conf ? "código " + m.conf : ""].filter(Boolean).join(" · ")}));
@@ -2398,7 +2413,7 @@ async function leerArchivoReserva(file) {
   const pdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
   if (!pdf) {
     const c = await toCanvas(file, 2000), qr = await qrDeCanvas(c);
-    return {qr, text: "", img: qr ? "" : escala(c, 1000).toDataURL("image/jpeg", .82)};
+    return {qr, text: "", img: qr ? "" : escala(c, 1000).toDataURL("image/jpeg", .82), file};
   }
   const L = await loadPDF();
   const doc = await L.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
@@ -2414,7 +2429,7 @@ async function leerArchivoReserva(file) {
       if (!qr && i === 1) img = escala(c, 1100).toDataURL("image/jpeg", .8);
     }
   }
-  return {qr, text, img: qr ? "" : img};
+  return {qr, text, img: qr ? "" : img, file};
 }
 /* fecha, hora, vuelo, código, tipo… del texto del PDF y del QR (como campos_reserva del PC; sin nombres, pasaporte ni fecha de nacimiento) */
 const MES_R = {ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12};
@@ -2472,17 +2487,91 @@ function nombreReserva(o) {
   return o.clase === "eticket" ? "E-Ticket de Migración RD" + (o.mov ? " · " + o.mov : "") : o.clase === "bb" ? "Before Boarding" + (o.servicio ? " · " + o.servicio : "") : (o.nombre || "Reserva");
 }
 
+/* documentos de las reservas (16-12-2026, Alan: «es necesario que se suba a la app el archivo completo y que me permita abrirlo desde
+   ahí»): el PDF o la captura completos, de viajes.json («docs», del PC) o de «Añadir reserva»; en el teléfono (IndexedDB, clave doc-…). */
+const DOC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>';
+const docDe = i => i.doc_id ? {id: "doc-" + i.doc_id, nombre: i.doc_nombre || ""} : (i.doc && i.doc.id ? {id: i.doc.id, nombre: i.doc.nombre || ""} : null);
+async function docGuardar(id, blob, nombre) { const buf = await blob.arrayBuffer(); await tx("fotos", "readwrite", s => s.put({t: blob.type || "application/octet-stream", b: buf, n: nombre || ""}, id)); }
+async function docLeer(id) { try { const r = await tx("fotos", "readonly", s => s.get(id)); return r ? {blob: new Blob([r.b], {type: r.t}), nombre: r.n || ""} : null; } catch (e) { return null; } }
+async function docBorrar(id) { try { await tx("fotos", "readwrite", s => s.delete(id)); } catch (e) {} }
+function b64Blob(b64, tipo) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type: tipo || "application/octet-stream"}); }
+/* los documentos de viajes.json pasan al almacén del teléfono (viajes.json se guarda sin ellos); los que ya no usa ningún viaje se quitan */
+async function guardarDocsViajes(d) {
+  const docs = d.docs || {}; delete d.docs;
+  const old = (await idbGet("viajes_docs")) || [], nuevos = [];
+  for (const [id, x] of Object.entries(docs)) { try { await docGuardar("doc-" + id, b64Blob(x.b64, x.tipo), x.nombre); nuevos.push("doc-" + id); } catch (e) {} }
+  const usa = new Set((d.viajes || []).flatMap(v => (v.items || []).filter(i => i.doc_id).map(i => "doc-" + i.doc_id)));
+  const quedan = [...new Set(nuevos.concat(old.filter(k => usa.has(k))))];
+  for (const k of old) if (!quedan.includes(k)) await docBorrar(k);
+  await idbSet("viajes_docs", quedan);
+  return nuevos.length;
+}
+async function compartirDoc(blob, nombre) {
+  const file = new File([blob], nombre, {type: blob.type || "application/octet-stream"});
+  if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: nombre}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); toast("Guardado en Descargas.");
+}
+/* visor: PDF con pdf.js (páginas a lo ancho, − / +), captura o correo (HTML sin scripts); «Compartir» abre el menú del teléfono */
+async function abrirDoc(ref) {
+  if (!ref) return;
+  const r = await docLeer(ref.id);
+  if (!r) { toast("Este documento no está en el teléfono: carga el viajes.json nuevo de OneDrive."); return; }
+  const nombre = ref.nombre || r.nombre || "documento", tipo = r.blob.type || "", urls = [];
+  const d = document.createElement("div"); d.className = "visor"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", nombre);
+  const pdf = /pdf/i.test(tipo), img = /^image\//i.test(tipo), html = /html/i.test(tipo);
+  d.innerHTML = `<div class="vbar"><button type="button" class="btn" data-v="x">Cerrar</button><b class="vtit">${esc(nombre)}</b>${pdf || img ? '<button type="button" class="btn" data-v="-" aria-label="Alejar">−</button><button type="button" class="btn" data-v="+" aria-label="Acercar">+</button>' : ""}<button type="button" class="btn" data-v="s">Compartir</button></div>
+    <div class="vbody"><div class="vmsg"><span class="spin"></span>Abriendo…</div></div>`;
+  document.body.appendChild(d);
+  const body = d.querySelector(".vbody"); let zoom = 1, doc = null, gen = 0;
+  const cerrar = () => { gen++; urls.forEach(u => URL.revokeObjectURL(u)); d.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = e => { if (e.key === "Escape") cerrar(); };
+  document.addEventListener("keydown", tecla);
+  const pintar = async () => {
+    const g = ++gen, W = Math.max(200, (body.clientWidth - 16) * zoom), dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (img) { body.innerHTML = `<img class="vimg" alt="${esc(nombre)}" style="width:${Math.round(W)}px" src="${urls[0] || (urls[0] = URL.createObjectURL(r.blob))}">`; return; }
+    body.innerHTML = "";
+    for (let i = 1; i <= doc.numPages && g === gen; i++) {
+      const pg = await doc.getPage(i), vp0 = pg.getViewport({scale: 1}), k = W / vp0.width, vp = pg.getViewport({scale: k * dpr});
+      const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.style.width = Math.round(W) + "px";
+      c.setAttribute("aria-label", `Página ${i} de ${doc.numPages}`); body.appendChild(c);
+      await pg.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
+    }
+  };
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    if (b.dataset.v === "x") cerrar();
+    else if (b.dataset.v === "s") compartirDoc(r.blob, nombre);
+    else { zoom = Math.max(1, Math.min(3, zoom + (b.dataset.v === "+" ? .5 : -.5))); if (pdf && doc || img) pintar(); }
+  });
+  try {
+    if (pdf) { const L = await loadPDF(); doc = await L.getDocument({data: new Uint8Array(await r.blob.arrayBuffer())}).promise; await pintar(); }
+    else if (img) await pintar();
+    else if (html) { const f = document.createElement("iframe"); f.setAttribute("sandbox", ""); f.setAttribute("title", nombre); f.srcdoc = await r.blob.text(); body.innerHTML = ""; body.appendChild(f); }
+    else body.innerHTML = `<div class="vmsg">No puedo enseñar este tipo de archivo aquí: pulsa «Compartir» para abrirlo con otra app.</div>`;
+  } catch (e) {
+    body.innerHTML = `<div class="vmsg">No pude abrir el documento aquí${pdf ? " (el lector de PDF necesita abrir la app una vez con conexión)" : ""}. Pulsa «Compartir» para abrirlo con otra app.</div>`;
+  }
+}
+const docBtn = (ref, txt) => ref ? ` <button type="button" class="btn sm" data-doc="${esc(ref.id)}" data-docn="${esc(ref.nombre)}">${txt || "PDF"}</button>` : "";
+const docTxt = ref => ref && /\.(png|jpe?g|webp|gif|bmp)$/i.test(ref.nombre) ? "Captura" : ref && /\.html?$/i.test(ref.nombre) ? "Correo" : "PDF";
+function enlazarDocs(root) { root.querySelectorAll("[data-doc]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); abrirDoc({id: b.dataset.doc, nombre: b.dataset.docn}); })); }
+
 /* formulario: #reserva-<viaje|x>~<id|nuevo> */
 function openReserva(tid, id) {
   stopDict(); TV.mode = "reserva"; TV.cur = tid; TV.rid = id; V.mode = ""; V.E = null;
   const o = id ? (TV.man || []).find(m => m.id === id) : null;
-  TV.rTmp = o ? {qr: o.qr || null, img: o.img || "", servicio: o.servicio || ""} : {qr: null, img: "", servicio: ""};
+  TV.rTmp = o ? {qr: o.qr || null, img: o.img || "", servicio: o.servicio || "", file: null, doc: o.doc || null} : {qr: null, img: "", servicio: "", file: null, doc: null};
   showPanel(id ? "Editar reserva" : "Añadir reserva"); renderReserva();
 }
 function rPrev() {
   const t = TV.rTmp, el = $("#rPrev"); if (!el) return;
-  if (t.qr) { el.innerHTML = `<div class="rqr-ok">${QR_SVG}<span><b>QR leído</b><span class="small tx2">${esc(String(t.qr.t).slice(0, 70))}${String(t.qr.t).length > 70 ? "…" : ""}</span></span></div>`; return; }
-  if (t.img) { el.innerHTML = `<img class="rimg" src="${esc(t.img)}" alt="Captura de la reserva"><div class="small tx2">No encontré el QR en el archivo: se guarda la imagen para enseñarla.</div>`; return; }
+  const dn = t.file ? t.file.name : t.doc ? t.doc.nombre : "";
+  const dr = dn ? `<div class="docrow">${DOC_SVG}<span><b>${esc(dn)}</b><span class="small tx2">${t.file ? "Se guarda completo en el teléfono al guardar la reserva." : "Guardado en el teléfono."}</span></span>${t.doc && !t.file ? `<button type="button" class="btn sm" id="rDoc">Abrir</button>` : ""}</div>` : "";
+  setTimeout(() => { const b = $("#rDoc"); if (b) b.onclick = () => abrirDoc(t.doc); }, 0);
+  if (t.qr) { el.innerHTML = `<div class="rqr-ok">${QR_SVG}<span><b>QR leído</b><span class="small tx2">${esc(String(t.qr.t).slice(0, 70))}${String(t.qr.t).length > 70 ? "…" : ""}</span></span></div>` + dr; return; }
+  if (t.img) { el.innerHTML = `<img class="rimg" src="${esc(t.img)}" alt="Captura de la reserva"><div class="small tx2">No encontré el QR en el archivo: se guarda la imagen para enseñarla.</div>` + dr; return; }
+  if (dr) { el.innerHTML = dr; return; }
   el.innerHTML = '<div class="small tx2">Escanea el QR de la reserva (en la pantalla del PC, en el correo o en papel) o elige el PDF o la captura: la app lee el código, la fecha y el vuelo.</div>';
 }
 function renderReserva() {
@@ -2517,6 +2606,7 @@ function renderReserva() {
 }
 function usarLeido(r) {
   const t = TV.rTmp; if (r.qr) { t.qr = r.qr; t.img = ""; } else if (r.img) { t.img = r.img; }
+  if (r.file) t.file = r.file;
   const p = parseReserva(r.text, r.qr ? r.qr.t : ""), set = (sel, val) => { const el = $(sel); if (el && val && !el.value) el.value = val; };
   if (p.clase) { const k = `${p.clase}|${p.clase === "eticket" ? (p.mov || ($("#rTipo").value.endsWith("entrada") ? "entrada" : "salida")) : ""}`; $("#rTipo").value = k; $("#rNomL").hidden = p.clase !== "otro"; }
   if (p.fecha && (!r.qr || r.text)) $("#rFecha").value = p.fecha;          // la fecha del PDF manda sobre la que se puso por defecto
@@ -2530,10 +2620,16 @@ async function saveReserva() {
   const btn = $("#rSave"); if (!btn || btn.disabled) return;
   const [clase, mov] = $("#rTipo").value.split("|"), fecha = $("#rFecha").value, t = TV.rTmp;
   if (!fecha) { toast("Pon la fecha de la reserva."); $("#rFecha").focus(); return; }
-  if (!t.qr && !t.img && !$("#rConf").value.trim()) { toast("Escanea el QR, elige el PDF o la captura, o escribe el código."); return; }
+  if (!t.qr && !t.img && !t.file && !t.doc && !$("#rConf").value.trim()) { toast("Escanea el QR, elige el PDF o la captura, o escribe el código."); return; }
   const id = TV.rid || rid("r"), old = (TV.man || []).find(m => m.id === id) || {};
+  btn.disabled = true;
+  let doc = old.doc || null;
+  if (t.file) {                                            // el archivo completo (PDF o captura), para abrirlo desde la app
+    try { const did = rid("doc-"); await docGuardar(did, t.file, t.file.name); if (doc) await docBorrar(doc.id); doc = {id: did, nombre: t.file.name, tipo: t.file.type || ""}; }
+    catch (e) { toast("No pude guardar el archivo en el teléfono (¿sin espacio?): se guarda la reserva sin él."); }
+  }
   const o = {id, clase, mov: mov || "", fecha, hora: $("#rHora").value || "", conf: $("#rConf").value.trim(), vuelo: $("#rVuelo").value.trim().toUpperCase().replace(/\s+/g, ""),
-    nota: $("#rNota").value.trim(), servicio: t.servicio || "", qr: t.qr || null, img: t.img || "", creado: old.creado || nowIso(), act: nowIso()};
+    nota: $("#rNota").value.trim(), servicio: t.servicio || "", qr: t.qr || null, img: t.img || "", doc, creado: old.creado || nowIso(), act: nowIso()};
   o.nombre = nombreReserva(Object.assign({nombre: $("#rNom").value.trim()}, o));
   TV.man = (TV.man || []).filter(m => m.id !== id).concat([o]);
   await idbSet("viajes_man", TV.man);
@@ -2543,6 +2639,7 @@ async function saveReserva() {
 }
 async function delReserva() {
   const b = $("#gDel"); if (b && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Toca otra vez para borrar"; return; }
+  const x = (TV.man || []).find(m => m.id === TV.rid); if (x && x.doc) await docBorrar(x.doc.id);
   TV.man = (TV.man || []).filter(m => m.id !== TV.rid); await idbSet("viajes_man", TV.man);
   toast("Reserva borrada."); location.replace(TV.cur && TV.cur !== "x" ? "#viaje-" + TV.cur : "#viajes");
 }
