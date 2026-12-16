@@ -351,6 +351,19 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 .ct.die th,.ct.die td{padding:6px 3px}
 .ct.res{min-width:0}
 .ct.ag{min-width:0}
+.qrbtns{display:grid;gap:8px}
+.qrbtn{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer}
+.qrbtn svg{width:30px;height:30px;flex:0 0 auto;color:var(--accent)}
+.qrbtn > span{display:grid;gap:2px;min-width:0}
+.qrbtn:active{background:var(--surface-2,var(--line))}
+.rqr-ok{display:flex;align-items:center;gap:12px}.rqr-ok svg{width:34px;height:34px;color:var(--good,#0a8a00);flex:0 0 auto}.rqr-ok > span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.rimg{display:block;max-width:100%;max-height:300px;border-radius:8px;margin:0 auto 6px;border:1px solid var(--line)}
+.btn svg{width:18px;height:18px}
+.good-t{color:var(--good,#0a8a00);font-weight:600}
+#rForm .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#rForm .field{min-width:0;width:100%;box-sizing:border-box}
+.qrbox img.qrimg{width:min(260px,70vw);height:auto;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px;display:block;margin:0 auto}
+.qrbox img.qrimg.photo{image-rendering:auto;width:auto;max-width:100%;max-height:62vh;padding:0}
 .ct.ag tr.grp td{border-top:1px solid var(--line-2);padding-top:9px}
 .ct .sub2{display:block;font-size:12px;color:var(--text-2);font-weight:400}
 .ct .n .sub2{white-space:nowrap}
@@ -488,6 +501,7 @@ details.card summary{cursor:pointer;min-height:28px}
         <div class="btns" style="margin-top:10px">
           <label class="btn primary" for="viFile">Cargar viajes</label>
           <input class="hide" type="file" id="viFile" accept="application/json,.json">
+          <button type="button" class="btn" id="viAdd">Añadir reserva (QR)</button>
         </div>
         <div class="small muted" style="margin-top:6px">El PC revisa tu correo cada día y deja <b>viajes.json</b> en OneDrive, carpeta «MI CLEAN movil» (te avisa por Teams si hay algo nuevo). Los viajes se guardan solo en este teléfono.</div>
       </div>
@@ -757,6 +771,7 @@ function route() {
   const h = (location.hash || "").slice(1);
   if (h.startsWith("viaje-")) { closeSheet(); openViaje(h.slice(6)); return; }
   if (h.startsWith("gasto-")) { const p = h.slice(6).split("~"); closeSheet(); openGasto(p[0], p[1] && p[1] !== "nuevo" ? p[1] : null); return; }
+  if (h.startsWith("reserva-")) { const p = h.slice(8).split("~"); closeSheet(); openReserva(p[0], p[1] && p[1] !== "nuevo" ? p[1] : null); return; }
   if (h.startsWith("art-")) { closePanel(); openSheet(h.slice(4)); return; }
   if (h === "visita-nueva") { closeSheet(); openForm(null); return; }
   if (h.startsWith("visita-")) { closeSheet(); openVisita(h.slice(7)); return; }
@@ -1036,18 +1051,18 @@ async function toCanvas(file, max) {
 /* 03-12-2026 (Alan: Samsung, «no lee códigos ni QR»): el lector del teléfono (BarcodeDetector) solo si dice qué formatos lee; si no, o si
    no encuentra nada, ZXing con la imagen entera, la zona central, más pequeña y girada, y dos maneras de pasar a blanco y negro. */
 const BD_FMT = ["qr_code", "code_128", "ean_13", "ean_8", "upc_a", "upc_e", "code_39", "itf", "data_matrix"];
-async function nativeDetector() {
+async function nativeDetector(want = BD_FMT) {
   if (!("BarcodeDetector" in window)) return null;
   try {
     const sup = await window.BarcodeDetector.getSupportedFormats();
-    const f = BD_FMT.filter(x => (sup || []).includes(x));
+    const f = want.filter(x => (sup || []).includes(x));
     return f.length ? {det: new window.BarcodeDetector({formats: f}), f} : null;
   } catch (e) { return null; }
 }
-async function zxReader() {
+async function zxReader(raw) {
   const Z = await loadZX(), r = new Z.MultiFormatReader(), h = new Map(), F = Z.BarcodeFormat;
   h.set(Z.DecodeHintType.TRY_HARDER, true);
-  h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [F.QR_CODE, F.DATA_MATRIX, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF]);
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS, raw ? [F.QR_CODE, F.AZTEC, F.PDF_417, F.DATA_MATRIX] : [F.QR_CODE, F.DATA_MATRIX, F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF]);
   r.setHints(h);
   return {Z, r};
 }
@@ -1259,6 +1274,7 @@ function closePanel() { const p = $("#panel"); if (p.hidden) return; stopDict();
 function foot(html) { $("#pFoot").hidden = !html; $("#pFootIn").innerHTML = html || ""; }
 $("#pBack").addEventListener("click", () => {
   if (TV.mode === "gasto") { location.replace("#viaje-" + TV.cur); return; }
+  if (TV.mode === "reserva") { location.replace(TV.cur && TV.cur !== "x" ? "#viaje-" + TV.cur : "#viajes"); return; }
   if (TV.mode === "viaje") { location.replace("#viajes"); return; }
   if (V.mode === "form" && V.formVid) { openVisita(V.formVid); return; }
   if (V.mode === "form") { S.pendingArt = null; back("visitas"); return; }
@@ -1883,7 +1899,7 @@ async function delHal() {
    formatos lee y, además, ZXing (guardado por la app para usarlo sin conexión) cada dos imágenes, en la zona del recuadro y en la imagen
    entera; si el del teléfono falla, se deja. Enfoque continuo; zoom 2× y linterna si la cámara los tiene; línea pequeña con el lector. */
 const liveOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-let scStream = null, scTimer = null, scBusy = false, scCb = null, scTrack = null, scZoomOn = false, scTorchOn = false;
+let scStream = null, scTimer = null, scBusy = false, scCb = null, scTrack = null, scZoomOn = false, scTorchOn = false, scRaw = false;
 const SC_ZONAS = [[.85, .6], [.65, .42], [.5, .3]];     // recuadro grande, mediano y pequeño (ancho, alto; en vertical el alto × 0,66)
 function scGrab(vid, cv, cx, zona, maxSide) {
   const vw = vid.videoWidth, vh = vid.videoHeight;
@@ -1895,8 +1911,9 @@ function scGrab(vid, cv, cx, zona, maxSide) {
   return cv;
 }
 async function scSet(c) { try { await scTrack.applyConstraints({advanced: [c]}); return true; } catch (e) { return false; } }
-async function openScanner(onCode) {
+async function openScanner(onCode, opts) {
   if (!onCode && !S.data) { toast("Primero carga los datos de la semana (Inicio)."); return; }
+  scRaw = !!(opts && opts.raw);                  // 16-12-2026: QR de una reserva (E-Ticket, Before Boarding): el texto tal cual
   if (!liveOK()) { toast("Este navegador no deja usar la cámara en vivo: usa «Tomar foto»."); return; }
   scCb = onCode || null;
   const box = $("#scanner"), vid = $("#scVideo"), msg = $("#scMsg"), diag = $("#scDiag");
@@ -1912,10 +1929,10 @@ async function openScanner(onCode) {
   zb.hidden = !(cap.zoom && cap.zoom.max >= 1.5); tb.hidden = !cap.torch;
   zb.classList.remove("on"); tb.classList.remove("on"); zb.setAttribute("aria-pressed", "false"); tb.setAttribute("aria-pressed", "false");
   if (!zb.hidden) zb.textContent = "Zoom " + String(Math.min(2, cap.zoom.max)).replace(".", ",") + "×";
-  msg.textContent = "Apunta al código de barras o al QR de la etiqueta";
-  const nat = await nativeDetector();
+  msg.textContent = scRaw ? "Apunta al QR de la reserva (E-Ticket, Before Boarding…)" : "Apunta al código de barras o al QR de la etiqueta";
+  const nat = await nativeDetector(scRaw ? BD_RAW : BD_FMT);
   let det = nat && nat.det, zx = null;
-  try { zx = await zxReader(); } catch (e) {}
+  try { zx = await zxReader(scRaw); } catch (e) {}
   const showDiag = () => { diag.textContent = "Lector: " + ([det ? "del teléfono" : "", zx ? "ZXing" : ""].filter(Boolean).join(" + ") || "ninguno"); };
   showDiag();
   if (!det && !zx) msg.textContent = "Falta el lector de códigos: abre la app una vez con conexión. Mientras, usa «Tomar foto» o escribe el código.";
@@ -1926,9 +1943,9 @@ async function openScanner(onCode) {
     if (!scBusy && vid.readyState >= 2 && vid.videoWidth) {
       scBusy = true; n++;
       try {
-        let texts = [];
+        let texts = [], fmt0 = "";
         if (det) {
-          try { texts = (await det.detect(vid)).map(b => b.rawValue).filter(Boolean); }
+          try { const rr = await det.detect(vid); texts = rr.map(b => b.rawValue).filter(Boolean); fmt0 = rr[0] ? rr[0].format || "" : ""; }
           catch (e) { det = null; showDiag(); }
         }
         if (!texts.length && zx && (!det || n % 2 === 0)) {
@@ -1937,6 +1954,7 @@ async function openScanner(onCode) {
           const t = zxDecode(zx, scGrab(vid, cv, cx, k < 3 ? k : null, k < 3 ? 1280 : 1024), k === 1 ? "g" : false);
           if (t) texts = [t];
         }
+        if (texts.length && scRaw) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} const cb = scCb; closeScanner(); if (cb) cb(texts[0], fmt0 || "qr_code"); return; }
         if (texts.length) {
           const codes = [...new Set(texts.flatMap(codesFrom))];
           const any = !codes.length && scCb ? [...new Set(texts.map(t => t.replace(/\D/g, "")).filter(d => d.length >= 5 && d.length <= 8).map(d => d.padStart(8, "0")))] : [];
@@ -1954,7 +1972,7 @@ async function openScanner(onCode) {
   };
   tick();
 }
-function closeScanner() { clearTimeout(scTimer); scTimer = null; if (scStream) scStream.getTracks().forEach(t => t.stop()); scStream = null; scTrack = null; scBusy = false; scCb = null; $("#scVideo").srcObject = null; $("#scanner").hidden = true; }
+function closeScanner() { scRaw = false; clearTimeout(scTimer); scTimer = null; if (scStream) scStream.getTracks().forEach(t => t.stop()); scStream = null; scTrack = null; scBusy = false; scCb = null; $("#scVideo").srcObject = null; $("#scanner").hidden = true; }
 $("#scZoom").addEventListener("click", async () => {
   if (!scTrack) return;
   const cap = scTrack.getCapabilities ? scTrack.getCapabilities() : {}; if (!cap.zoom) return;
@@ -2026,7 +2044,7 @@ const capi = s => s.charAt(0).toUpperCase() + s.slice(1);
 async function bootViajes() {
   const c = await idbGet("viajes");
   if (c && c.data && c.data.tipo === "viajes") { TV.data = c.data; TV.src = c.src || ""; }
-  TV.chk = (await idbGet("viajes_chk")) || {}; TV.die = (await idbGet("viajes_dietas")) || {};
+  TV.chk = (await idbGet("viajes_chk")) || {}; TV.die = (await idbGet("viajes_dietas")) || {}; TV.man = (await idbGet("viajes_man")) || [];
   renderViajes(); renderTripHome();
   if (TV.mode === "viaje") renderViaje();
 }
@@ -2047,6 +2065,7 @@ $("#viFile").addEventListener("change", async ev => {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-viaje]"); if (b) { location.hash = "viaje-" + b.dataset.viaje; }
 });
+$("#viAdd").addEventListener("click", () => { location.hash = "reserva-x~nuevo"; });
 
 /* eventos del viaje (reservas + avisos), en orden */
 function eventos(v) {
@@ -2058,6 +2077,7 @@ function eventos(v) {
     else if (it.t === "otro" && it.ini) E.push({w: it.ini, k: "otro", txt: it.nombre, det: it.conf ? "código " + it.conf : ""});
   });
   (v.avisos || []).forEach(a => E.push({w: a.cuando, k: a.nivel === "choque" ? "choque" : (a.tipo || "aviso"), txt: a.txt, det: a.det || "", av: a}));
+  manEventos(v).forEach(e => E.push(e));
   return E.filter(e => e.w).sort((a, b) => a.w < b.w ? -1 : a.w > b.w ? 1 : (a.k === "choque" ? -1 : 1));
 }
 function siguientes(v, n) { const lim = new Date(Date.now() - 20 * 60e3); return eventos(v).filter(e => { const d = dtp(e.w); return d && d >= lim && e.k !== "reserva"; }).slice(0, n); }
@@ -2103,7 +2123,14 @@ function renderViajes() {
   if ((d.sin_leer || []).length) m += `<div class="card"><b>${d.sin_leer.length} ${d.sin_leer.length === 1 ? "correo de viaje que no he sabido leer" : "correos de viaje que no he sabido leer"}</b>
     <div class="small tx2" style="margin:4px 0 6px">Están en el PC, en MI CLEAN auto › Viajes › sin leer. Pásaselos a Claude para que aprenda a leerlos.</div>
     ${d.sin_leer.slice(-6).reverse().map(s => `<div class="mailrow"><b>${esc(s.asunto || "(sin asunto)")}</b><br><span class="small tx2">${esc(s.fecha || "")} · ${esc(s.de || "")}</span></div>`).join("")}</div>`;
+  const sv = manSinViaje();
+  if (sv.length) m += `<div class="card"><b>Reservas añadidas en el teléfono fuera de los viajes</b><div class="small tx2" style="margin:4px 0 6px">Su fecha no cae en ningún viaje de viajes.json.</div>
+    ${sv.map(x => `<div class="mailrow"><b>${esc(x.nombre || "Reserva")}</b> · ${esc(diaL(x.fecha))}${x.conf ? " · " + esc(x.conf) : ""}
+      <div class="btns" style="margin-top:4px">${tieneQR(x) ? `<button type="button" class="btn sm" data-qrm="${esc(x.id)}">QR</button>` : ""}<button type="button" class="btn sm" data-redit="${esc(x.id)}">Editar</button></div></div>`).join("")}</div>`;
+  if ((d.anadidas_sin_fecha || []).length) m += `<div class="banner">${d.anadidas_sin_fecha.length} ${d.anadidas_sin_fecha.length === 1 ? "reserva añadida en el PC no tiene" : "reservas añadidas en el PC no tienen"} fecha: ponla en Mis Informes Sarton › Viajes › «Editar…».</div>`;
   $("#viMas").innerHTML = m;
+  $("#viMas").querySelectorAll("[data-qrm]").forEach(b => b.addEventListener("click", () => { const x = (TV.man || []).find(r => r.id === b.dataset.qrm); if (x) showQR(qrDe(x)); }));
+  $("#viMas").querySelectorAll("[data-redit]").forEach(b => b.addEventListener("click", () => { location.hash = `reserva-x~${b.dataset.redit}`; }));
 }
 
 /* un viaje */
@@ -2183,8 +2210,9 @@ function resHtml(v) {
       i.t === "coche" ? `Coche ${i.empresa || ""} · ${rangoL(i.ini, i.fin)}` : `${i.nombre || "Reserva"}${i.ini ? " · " + diaL(i.ini) : ""}`;
     const code = i.loc || i.conf || "";
     const nota = i.resumen ? "Del resumen de la agencia: falta el bono" : i.horas_aprox ? "Horas aproximadas: confírmalas en el bono" : "";
-    return `<tr><td>${esc(que)}${nota ? `<span class="sub2">${esc(nota)}</span>` : ""}</td><td class="n">${code ? `<b>${esc(code)}</b>` : "–"}${i.qr && code ? ` <button type="button" class="btn sm" data-qr="${esc(code)}">QR</button>` : ""}${i.loc_agencia ? `<span class="sub2">agencia ${esc(i.loc_agencia)}</span>` : ""}</td></tr>`;
-  }).join("");
+    const qi = (TV.qrs || []).findIndex(x => x.conf === i.conf && x.ini === i.ini && !x.tel);
+    return `<tr><td>${esc(que)}${nota ? `<span class="sub2">${esc(nota)}</span>` : ""}</td><td class="n">${code ? `<b>${esc(code)}</b>` : "–"}${qi >= 0 ? ` <button type="button" class="btn sm" data-qri="${qi}">QR</button>` : i.qr && code ? ` <button type="button" class="btn sm" data-qr="${esc(code)}">QR</button>` : ""}${i.loc_agencia ? `<span class="sub2">agencia ${esc(i.loc_agencia)}</span>` : ""}</td></tr>`;
+  }).join("") + manRows(v);
   return rows ? `<div class="tw"><table class="ct res"><tbody>${rows}</tbody></table></div>` : '<div class="small muted">Todavía no hay reservas en el correo.</div>';
 }
 function renderViaje() {
@@ -2197,18 +2225,20 @@ function renderViaje() {
     ${ruta ? `<ol class="ruta" aria-label="Ruta">${ruta}</ol>` : ""}${vuelos.map(legHtml).join("")}
     ${!vuelos.length ? '<div class="small tx2" style="margin-top:8px">Todavía no hay vuelos en el correo. Cuando lleguen los de la agencia, el viaje se completa solo.</div>' : ""}</div>`;
   if (est !== "pasado") { const s = siguientes(v, 4); if (s.length) h += `<h2>Lo siguiente</h2><div class="card tl">${s.map(e => evRow(e, true)).join("")}</div>`; }
+  if (est !== "pasado") h += aeropuertoHtml(v); else TV.qrs = qrsViaje(v);
   const ch = (v.avisos || []).filter(a => a.nivel === "choque");
   if (ch.length) h += `<h2>Choques</h2>` + ch.map(a => `<div class="card choque"><b>${esc(a.txt)}</b>${a.det ? `<div class="small">${esc(a.det)}</div>` : ""}</div>`).join("");
   if ((v.pendientes || []).length) {
-    const C = TV.chk[v.id] || {}, n = v.pendientes.filter(p => C[p.id]).length;
-    h += `<h2>Antes de salir · ${n} de ${v.pendientes.length}</h2><div class="card checks">${v.pendientes.map(p => `<label class="chk${p.nivel === "choque" ? " crit" : ""}"><input type="checkbox" data-chk="${esc(p.id)}"${C[p.id] ? " checked" : ""}><span><b>${esc(p.txt)}</b>${p.det ? `<span class="small tx2">${esc(p.det)}</span>` : ""}</span></label>`).join("")}</div>`;
+    const C = TV.chk[v.id] || {}, hecho = p => !!C[p.id] || etkOk(v, p), n = v.pendientes.filter(hecho).length;
+    h += `<h2>Antes de salir · ${n} de ${v.pendientes.length}</h2><div class="card checks">${v.pendientes.map(p => `<label class="chk${p.nivel === "choque" ? " crit" : ""}"><input type="checkbox" data-chk="${esc(p.id)}"${hecho(p) ? " checked" : ""}><span><b>${esc(p.txt)}</b>${etkOk(v, p) ? '<span class="small good-t">Añadido en el teléfono</span>' : p.det ? `<span class="small tx2">${esc(p.det)}</span>` : ""}</span></label>`).join("")}</div>`;
   }
   const nav = (v.avisos || []).filter(a => a.nivel !== "info").length;
   if (est !== "pasado" && (nav || vuelos.length)) h += `<div class="card"><b>Avisos en el calendario del teléfono</b><div class="small tx2" style="margin:4px 0 8px">${nav} avisos (check-in online, salir hacia el aeropuerto, devolver el coche, choques) y los vuelos. Así suenan aunque la app esté cerrada. Si el viaje cambia, vuelve a añadirlos.</div><button type="button" class="btn primary" id="viIcs">Añadir al calendario</button></div>`;
   h += `<h2>Día a día</h2><div class="card tl">${diaHtml(v)}</div>`;
   if ((v.lugares || []).length) h += `<h2>Lugares</h2>` + v.lugares.map(lugarHtml).join("");
   h += `<h2>Dietas y gastos</h2>${dietasHtml(v)}<div class="card" id="viGastos"><div class="small muted"><span class="spin"></span>Cargando gastos…</div></div>`;
-  h += `<h2>Reservas</h2><div class="card">${resHtml(v)}</div>` + costesHtml(v);
+  h += `<h2>Reservas</h2><div class="card">${resHtml(v)}<div class="btns" style="margin-top:10px"><button type="button" class="btn" id="viRes">${QR_SVG}Añadir reserva (QR, PDF o captura)</button></div>
+    <div class="small muted" style="margin-top:6px">Before Boarding, E-Ticket de Migración… También desde el PC: Mis Informes Sarton › Viajes.</div></div>` + costesHtml(v);
   if ((v.contactos || []).length) h += `<h2>Contactos</h2><div class="card">${v.contactos.map(c => `<a class="crow" href="${esc(telHref(c.tel))}"><span>${esc(c.n)}</span><b>${esc(c.tel)}</b></a>`).join("")}</div>`;
   if ((v.correos || []).length) h += `<details class="card"><summary><b>Correos de donde sale</b> <span class="small tx2">(${v.correos.length})</span></summary>${v.correos.map(m => `<div class="mailrow"><b>${esc(m.asunto || "(sin asunto)")}</b><br><span class="small tx2">${esc(m.fecha || "")} · ${esc(m.de || "")}</span></div>`).join("")}</details>`;
   h += `<p class="foot">Viaje de tu correo y del Plan de Viajes PA&amp;CR · revisado ${esc(String(TV.data.revisado || "").slice(0, 16))} · se guarda solo en este teléfono</p>`;
@@ -2225,6 +2255,10 @@ function renderViaje() {
   }));
   B.querySelectorAll("[data-prep]").forEach(b => b.addEventListener("click", () => prepVisita(v, +b.dataset.prep, b)));
   B.querySelectorAll("[data-qr]").forEach(b => b.addEventListener("click", () => showQR(b.dataset.qr)));
+  B.querySelectorAll("[data-qri]").forEach(b => b.addEventListener("click", () => { const x = (TV.qrs || [])[+b.dataset.qri]; if (x) showQR(qrDe(x)); }));
+  B.querySelectorAll("[data-qrm]").forEach(b => b.addEventListener("click", () => { const x = (TV.man || []).find(r => r.id === b.dataset.qrm); if (x) showQR(qrDe(x)); }));
+  B.querySelectorAll("[data-redit]").forEach(b => b.addEventListener("click", () => { location.hash = `reserva-${v.id}~${b.dataset.redit}`; }));
+  const vr = $("#viRes"); if (vr) vr.addEventListener("click", () => { location.hash = `reserva-${v.id}~nuevo`; });
   const ic = $("#viIcs"); if (ic) ic.addEventListener("click", () => icsViaje(v));
   subGastos(v.id); renderGastos();
 }
@@ -2275,17 +2309,242 @@ function loadQR() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
   return QR_ || (QR_ = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "qrcode.min.js"; s.onload = () => window.qrcode ? res(window.qrcode) : rej(); s.onerror = () => { QR_ = null; rej(); }; document.head.appendChild(s); }));
 }
-async function showQR(code) {
-  let svg = "";
-  try {
-    const q = (await loadQR())(0, "M"); q.addData(code); q.make(); const n = q.getModuleCount(); let p = "";
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
-    svg = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="Código QR de ${esc(code)}"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
-  } catch (e) { svg = '<div class="small tx2">No pude dibujar el QR aquí: enseña el código.</div>'; }
+async function showQR(x) {
+  const o = typeof x === "string" ? {txt: x, conf: x} : x, esQR = !o.fmt || /qr/i.test(o.fmt);
+  const cont = o.txt && esQR ? o.txt : (!o.png && !o.img ? (o.txt || o.conf) : "");
+  let art = "";
+  if (cont) {
+    try {
+      const q = (await loadQR())(0, "M"); q.addData(cont); q.make(); const n = q.getModuleCount(); let p = "";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
+      art = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="Código QR de ${esc(o.conf || o.nombre || "la reserva")}"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
+    } catch (e) { art = ""; }
+  }
+  if (!art && o.png) art = `<img class="qrimg" src="${esc(o.png)}" alt="Código de la reserva">`;
+  if (!art && o.img) art = `<img class="qrimg photo" src="${esc(o.img)}" alt="Captura de la reserva">`;
+  if (!art) art = '<div class="small tx2">No pude dibujar el QR aquí: enseña el código.</div>';
   const d = document.createElement("div"); d.className = "dlg";
-  d.innerHTML = `<div class="card qrbox" role="dialog" aria-modal="true" aria-label="QR de la reserva">${svg}<div class="code" style="text-align:center">${esc(code)}</div><button type="button" class="btn primary">Cerrar</button></div>`;
+  d.innerHTML = `<div class="card qrbox" role="dialog" aria-modal="true" aria-label="QR de la reserva">${o.nombre ? `<b>${esc(o.nombre)}</b>` : ""}${art}<div class="code" style="text-align:center">${esc(o.conf || "")}</div>
+    <div class="small tx2">Sube el brillo de la pantalla para el lector.</div><button type="button" class="btn primary">Cerrar</button></div>`;
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("button")) d.remove(); });
   document.body.appendChild(d);
+}
+
+/* ---------- reservas añadidas en el teléfono (16-12-2026, Alan: «una opción en la app para añadir (drag and drop o vía QR) las reservas
+   de Before Boarding y las de eticket»): escanear el QR con la cámara o elegir el PDF / la captura; se guardan solo en el teléfono
+   (IndexedDB «viajes_man») y salen en el viaje de su fecha, con «Para el aeropuerto» (QR grandes) y el E-Ticket de Migración marcado. */
+const BD_RAW = ["qr_code", "aztec", "pdf417", "data_matrix"];
+const R_TIPOS = [["eticket|salida", "E-Ticket de Migración RD · salida"], ["eticket|entrada", "E-Ticket de Migración RD · entrada"], ["bb|", "Before Boarding"], ["otro|", "Otra reserva"]];
+const QR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
+const addDias = (iso, n) => { const d = dtp(iso); if (!d) return ""; d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const qrDe = i => ({txt: i.qr_txt || (i.qr && i.qr.t) || "", fmt: i.qr_fmt || (i.qr && i.qr.f) || "", png: i.qr_png || "", img: i.img || "", conf: i.conf || "", nombre: i.nombre || ""});
+const tieneQR = i => !!(i.qr_txt || i.qr_png || i.img || (i.qr && (i.qr === true ? i.conf : i.qr.t)));
+function manDe(v) {
+  const a = addDias(v.desde, -1), b = addDias(v.hasta, 1), pc = new Set((v.items || []).map(i => i.conf).filter(Boolean));
+  return (TV.man || []).filter(m => m.fecha && m.fecha >= a && m.fecha <= b && !(m.conf && pc.has(m.conf)));
+}
+const manSinViaje = () => (TV.man || []).filter(m => !viajes().some(v => m.fecha && m.fecha >= addDias(v.desde, -1) && m.fecha <= addDias(v.hasta, 1)));
+const manIni = m => m.fecha + (m.hora ? "T" + m.hora : "");
+function etkOk(v, p) {
+  if (!String(p.id || "").startsWith("etk-")) return false;
+  const f = dtp(p.fecha || String(p.id).slice(-10));
+  return manDe(v).some(m => m.clase === "eticket" && (!m.mov || m.mov === p.mov) && f && Math.abs(dtp(m.fecha) - f) <= 3 * 864e5);
+}
+/* QR para enseñar en el aeropuerto: los del PC (viajes.json) y los del teléfono */
+function qrsViaje(v) {
+  const L = (v.items || []).filter(i => i.t === "otro" && tieneQR(i)).map(i => Object.assign({w: i.ini || ""}, i))
+    .concat(manDe(v).filter(tieneQR).map(m => Object.assign({w: manIni(m), tel: true}, m)));
+  return L.sort((a, b) => String(a.w).localeCompare(String(b.w)));
+}
+function aeropuertoHtml(v) {
+  const L = qrsViaje(v); TV.qrs = L;
+  if (!L.length) return "";
+  return `<h2>Para el aeropuerto</h2><div class="card qrbtns">${L.map((x, i) => `<button type="button" class="qrbtn" data-qri="${i}">${QR_SVG}<span><b>${esc(x.nombre || "Reserva")}</b>
+    <span class="small tx2">${esc([diaL(x.w), hm(x.w), x.vuelo, x.conf].filter(Boolean).join(" · "))}</span></span></button>`).join("")}
+    <div class="small muted">Toca para enseñar el QR en grande. Sube el brillo de la pantalla para el lector.</div></div>`;
+}
+function manRows(v) {
+  return manDe(v).map(m => `<tr><td>${esc(m.nombre || "Reserva")} · ${esc(diaL(m.fecha))}${m.hora ? " " + esc(m.hora) : ""}<span class="sub2">Añadida en el teléfono${m.vuelo ? " · " + esc(m.vuelo) : ""}</span></td>
+    <td class="n">${m.conf ? `<b>${esc(m.conf)}</b>` : ""}${tieneQR(m) ? ` <button type="button" class="btn sm" data-qrm="${esc(m.id)}">QR</button>` : ""} <button type="button" class="btn sm" data-redit="${esc(m.id)}">Editar</button></td></tr>`).join("");
+}
+function manEventos(v) {
+  return manDe(v).map(m => ({w: m.hora ? manIni(m) : m.fecha + "T06:00", k: "otro", txt: m.nombre || "Reserva", det: [m.vuelo, m.conf ? "código " + m.conf : ""].filter(Boolean).join(" · ")}));
+}
+
+/* leer el QR y los datos de una captura o de un PDF */
+let PDF_ = null;
+function loadPDF() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return PDF_ || (PDF_ = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "pdfjs/pdf.min.js";
+    s.onload = () => { const L = window.pdfjsLib; if (!L) { PDF_ = null; rej(new Error("pdfjs")); return; } L.GlobalWorkerOptions.workerSrc = "pdfjs/pdf.worker.min.js"; res(L); };
+    s.onerror = () => { PDF_ = null; rej(new Error("pdfjs")); }; document.head.appendChild(s);
+  }));
+}
+function escala(c, max) {
+  const k = Math.min(1, max / Math.max(c.width, c.height)); if (k >= 1) return c;
+  const o = document.createElement("canvas"); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o;
+}
+async function qrDeCanvas(c) {
+  const nat = await nativeDetector(BD_RAW);
+  if (nat) { try { const r = await nat.det.detect(c); if (r.length && r[0].rawValue) return {t: r[0].rawValue, f: r[0].format || "qr_code"}; } catch (e) {} }
+  try {
+    const zx = await zxReader(true);
+    for (const cv of [() => c, () => escala(c, 1400), () => escala(c, 900), () => subCanvas(c, .6, .5)]) { const t = zxDecode(zx, cv(), true); if (t) return {t, f: "qr_code"}; }
+  } catch (e) {}
+  return null;
+}
+async function leerArchivoReserva(file) {
+  const pdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
+  if (!pdf) {
+    const c = await toCanvas(file, 2000), qr = await qrDeCanvas(c);
+    return {qr, text: "", img: qr ? "" : escala(c, 1000).toDataURL("image/jpeg", .82)};
+  }
+  const L = await loadPDF();
+  const doc = await L.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  let text = "", qr = null, img = "";
+  for (let i = 1; i <= Math.min(doc.numPages, 3); i++) {
+    const pg = await doc.getPage(i), tc = await pg.getTextContent();
+    text += tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("") + "\n";
+    if (!qr) {
+      const vp = pg.getViewport({scale: 2.2}), c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+      await pg.render({canvasContext: cx, viewport: vp}).promise;
+      qr = await qrDeCanvas(c);
+      if (!qr && i === 1) img = escala(c, 1100).toDataURL("image/jpeg", .8);
+    }
+  }
+  return {qr, text, img: qr ? "" : img};
+}
+/* fecha, hora, vuelo, código, tipo… del texto del PDF y del QR (como campos_reserva del PC; sin nombres, pasaporte ni fecha de nacimiento) */
+const MES_R = {ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12};
+function fechasTxt(t) {
+  const out = [], push = (y, m, d, pos) => { y = +y; if (y < 100) y += 2000; const D = new Date(y, m - 1, +d); if (D.getMonth() === m - 1 && y >= 2020 && y <= 2040) out.push({d: D, pos}); };
+  let m; const R1 = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g, R2 = /\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\b/g,
+    R3 = /\b(\d{1,2})\s*(?:de\s+)?([a-záéíóú]{3,10})\.?,?\s*(?:de\s+|del\s+)?(20\d{2})\b/gi, R4 = /\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(20\d{2})\b/gi;
+  while ((m = R1.exec(t))) push(m[1], +m[2], m[3], m.index);
+  while ((m = R2.exec(t))) push(m[3], +m[2], m[1], m.index);
+  while ((m = R3.exec(t))) { const k = MES_R[m[2].toLowerCase().slice(0, 3)]; if (k) push(m[3], k, m[1], m.index); }
+  while ((m = R4.exec(t))) { const k = MES_R[m[1].toLowerCase().slice(0, 3)]; if (k) push(m[3], k, m[2], m.index); }
+  return out.sort((a, b) => a.pos - b.pos);
+}
+function parseReserva(text, qr) {
+  const T = String(text || ""), Q = String(qr || ""), all = T + "\n" + Q, r = {};
+  if (/eticket\.migracion|migraci[oó]n\b|formulario\s+[uú]nico|e-?\s?ticket/i.test(all) && !/electronic ticket receipt|recibo de (?:pasaje|boleto|billete)|ticket number/i.test(T)) r.clase = "eticket";
+  else if (/before\s*boarding/i.test(all)) r.clase = "bb";
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0); const ok = d => (d - hoy) / 864e5 >= -60 && (d - hoy) / 864e5 <= 400;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const lab = /(?:fecha\s+(?:de(?:l)?\s+)?(?:viaje|vuelo|salida|llegada|entrada|servicio|reserva|uso|embarque)|travel\s+date|flight\s+date|departure\s+date|arrival\s+date|fecha)\W{0,6}([^\n]{4,40})/gi;
+  let m;
+  while ((m = lab.exec(T))) {
+    if (/nacimiento|birth|expira|venc|expir|emisi|issue/i.test(T.slice(Math.max(0, m.index - 30), m.index + 25))) continue;
+    const F = fechasTxt(m[1]); if (F.length && ok(F[0].d)) { r.fecha = iso(F[0].d); break; }
+  }
+  if (!r.fecha) {
+    const C = fechasTxt(all).map(x => x.d).filter(ok), fut = C.filter(d => d >= new Date(hoy - 2 * 864e5)).sort((a, b) => a - b);
+    if (fut.length) r.fecha = iso(fut[0]); else if (C.length) r.fecha = iso(C.sort((a, b) => b - a)[0]);
+  }
+  m = T.match(/(?:hora|time|horario)\b[^\n]{0,25}?\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i) || (r.clase === "bb" ? T.match(/\b([01]?\d|2[0-3]):([0-5]\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i) : null);
+  if (m) { let h = +m[1]; const ap = (m[3] || "").toLowerCase(); if (ap.startsWith("p") && h < 12) h += 12; if (ap.startsWith("a") && h === 12) h = 0; r.hora = `${String(h).padStart(2, "0")}:${m[2]}`; }
+  m = T.match(/(?:vuelo|flight)(?:\s*(?:n[uú]mero|number|no\.?|n[º°o]|#))?\s*[:#]?\s*([A-Z0-9]{2})\s?-?(\d{1,4})\b/i) || T.match(/\b(CM|B6|AA|DL|UA|AV|DM|NK|IB|UX|LA|AM|WN|F9|AC|AF|KL)\s?(\d{2,4})\b/);
+  if (m) r.vuelo = (m[1] + m[2]).toUpperCase();
+  if (r.clase === "eticket") {
+    m = all.match(/(?:tipo\s+de\s+(?:viaje|movimiento|formulario|solicitud|e-?ticket)|movement|travel\s+type)\W{0,8}(salida|entrada|departure|arrival|exit|entry|llegada)/i);
+    let w = m ? m[1].toLowerCase() : "";
+    if (!w) { const s = (all.match(/\b(salida|departure|exit)\b/gi) || []).length, e = (all.match(/\b(entrada|arrival|entry|llegada)\b/gi) || []).length; w = s > e ? "salida" : e > s ? "entrada" : ""; }
+    if (w) r.mov = /^(salida|departure|exit)$/.test(w) ? "salida" : "entrada";
+  }
+  m = all.match(/\b(WEB-[0-9A-Za-z]{5,})\b/);
+  if (m) r.conf = m[1];
+  if (!r.conf) {
+    const rx = /(?:c[oó]digo|code|n[uú]mero\s+de\s+(?:solicitud|formulario|aplicaci[oó]n|reserva|confirmaci[oó]n)|application\s+(?:number|code|id)|reserva|booking|confirmaci[oó]n|confirmation|localizador|e-?ticket)\s*(?:n[º°o.]*|#|number|no\.?|id)?\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{4,24})\b/gi;
+    while ((m = rx.exec(T))) {
+      if (/pasaporte|passport|documento|c[eé]dula|identidad|identific/i.test(T.slice(Math.max(0, m.index - 40), m.index + 5))) continue;
+      if (/\d/.test(m[1]) && !/^20\d{2}(-\d{1,2})*$/.test(m[1])) { r.conf = m[1]; break; }
+    }
+  }
+  if (!r.conf && Q) { m = Q.match(/[?&](?:code|codigo|id|ticket|token|ref|reserva)=([A-Za-z0-9-]{5,40})/); if (m) r.conf = m[1]; else if (/^[A-Za-z0-9-]{5,40}$/.test(Q.trim())) r.conf = Q.trim(); }
+  m = all.match(/fast\s*track/i) ? "Fast Track" : /meet\s*(?:&|and|y)\s*(?:assist|greet)/i.test(all) ? "Meet & Assist" : /sala\s+vip|vip\s+lounge|sal[oó]n\s+vip|lounge/i.test(all) ? "Sala VIP" : "";
+  if (m && r.clase !== "eticket") r.servicio = m;
+  return r;
+}
+function nombreReserva(o) {
+  return o.clase === "eticket" ? "E-Ticket de Migración RD" + (o.mov ? " · " + o.mov : "") : o.clase === "bb" ? "Before Boarding" + (o.servicio ? " · " + o.servicio : "") : (o.nombre || "Reserva");
+}
+
+/* formulario: #reserva-<viaje|x>~<id|nuevo> */
+function openReserva(tid, id) {
+  stopDict(); TV.mode = "reserva"; TV.cur = tid; TV.rid = id; V.mode = ""; V.E = null;
+  const o = id ? (TV.man || []).find(m => m.id === id) : null;
+  TV.rTmp = o ? {qr: o.qr || null, img: o.img || "", servicio: o.servicio || ""} : {qr: null, img: "", servicio: ""};
+  showPanel(id ? "Editar reserva" : "Añadir reserva"); renderReserva();
+}
+function rPrev() {
+  const t = TV.rTmp, el = $("#rPrev"); if (!el) return;
+  if (t.qr) { el.innerHTML = `<div class="rqr-ok">${QR_SVG}<span><b>QR leído</b><span class="small tx2">${esc(String(t.qr.t).slice(0, 70))}${String(t.qr.t).length > 70 ? "…" : ""}</span></span></div>`; return; }
+  if (t.img) { el.innerHTML = `<img class="rimg" src="${esc(t.img)}" alt="Captura de la reserva"><div class="small tx2">No encontré el QR en el archivo: se guarda la imagen para enseñarla.</div>`; return; }
+  el.innerHTML = '<div class="small tx2">Escanea el QR de la reserva (en la pantalla del PC, en el correo o en papel) o elige el PDF o la captura: la app lee el código, la fecha y el vuelo.</div>';
+}
+function renderReserva() {
+  const v = TV.cur && TV.cur !== "x" ? viajeId(TV.cur) : null, id = TV.rid, o = id ? (TV.man || []).find(m => m.id === id) : null;
+  if (id && !o) { $("#pBody").innerHTML = emptyHtml("No encuentro esta reserva. Puede que se haya borrado."); foot(""); return; }
+  const x = o || {clase: "eticket", mov: "salida", fecha: v ? v.desde : todayIso()};
+  const tipo = `${x.clase}|${x.clase === "eticket" ? (x.mov || "salida") : ""}`;
+  $("#pBody").innerHTML = `<div class="card rqr"><div id="rPrev"></div>
+      <div class="btns" style="margin-top:10px"><button type="button" class="btn primary" id="rScan">${QR_SVG}Escanear QR</button><label class="btn" for="rFile">PDF o captura</label>
+      <input class="hide" type="file" id="rFile" accept="application/pdf,.pdf,image/*"></div><div class="small" id="rMsg" role="status" aria-live="polite"></div></div>
+    <form class="card fgrid" id="rForm">
+      <label class="fl"><span>Tipo</span><select class="field" id="rTipo">${R_TIPOS.map(([k, t]) => `<option value="${k}"${k === tipo ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <label class="fl" id="rNomL"${x.clase === "otro" ? "" : " hidden"}><span>Nombre</span><input class="field" id="rNom" value="${esc(x.clase === "otro" ? x.nombre || "" : "")}" placeholder="p. ej. Sala VIP Copa Club"></label>
+      <div class="g2"><label class="fl"><span>Fecha</span><input class="field" type="date" id="rFecha" value="${esc(x.fecha || "")}"></label>
+        <label class="fl"><span>Hora</span><input class="field" type="time" id="rHora" value="${esc(x.hora || "")}"></label></div>
+      <div class="g2"><label class="fl"><span>Código</span><input class="field" id="rConf" value="${esc(x.conf || "")}" autocapitalize="characters" placeholder="WEB-… o el del E-Ticket"></label>
+        <label class="fl"><span>Vuelo</span><input class="field" id="rVuelo" value="${esc(x.vuelo || "")}" autocapitalize="characters" placeholder="CM267"></label></div>
+      <label class="fl"><span>Nota</span><input class="field" id="rNota" value="${esc(x.nota || "")}"></label>
+    </form>`;
+  rPrev();
+  $("#rTipo").onchange = () => { $("#rNomL").hidden = !$("#rTipo").value.startsWith("otro"); };
+  $("#rScan").onclick = () => openScanner((t, f) => usarLeido({qr: {t, f: f || "qr_code"}, text: "", img: ""}), {raw: true});
+  $("#rFile").onchange = async ev => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    $("#rMsg").innerHTML = '<span class="spin"></span>Leyendo el archivo…';
+    try { usarLeido(await leerArchivoReserva(f)); }
+    catch (e) { $("#rMsg").textContent = /pdf/i.test(String(e && e.message)) ? "No pude abrir el lector de PDF: abre la app una vez con conexión, o usa una captura del QR." : "No pude leer el archivo."; }
+  };
+  $("#rForm").onsubmit = e => { e.preventDefault(); saveReserva(); };
+  foot(`<button type="button" class="btn primary" id="rSave">Guardar</button>${id ? '<button type="button" class="btn" id="gDel">Borrar</button>' : ""}`);
+  $("#rSave").onclick = saveReserva; if (id) $("#gDel").onclick = delReserva;
+}
+function usarLeido(r) {
+  const t = TV.rTmp; if (r.qr) { t.qr = r.qr; t.img = ""; } else if (r.img) { t.img = r.img; }
+  const p = parseReserva(r.text, r.qr ? r.qr.t : ""), set = (sel, val) => { const el = $(sel); if (el && val && !el.value) el.value = val; };
+  if (p.clase) { const k = `${p.clase}|${p.clase === "eticket" ? (p.mov || ($("#rTipo").value.endsWith("entrada") ? "entrada" : "salida")) : ""}`; $("#rTipo").value = k; $("#rNomL").hidden = p.clase !== "otro"; }
+  if (p.fecha && (!r.qr || r.text)) $("#rFecha").value = p.fecha;          // la fecha del PDF manda sobre la que se puso por defecto
+  set("#rHora", p.hora); set("#rConf", p.conf); set("#rVuelo", p.vuelo);
+  if (p.servicio) t.servicio = p.servicio;
+  rPrev();
+  const leido = [r.qr ? "QR ✓" : r.img ? "sin QR (se guarda la imagen)" : "", p.conf ? "código " + p.conf : "", p.fecha ? "fecha " + p.fecha.split("-").reverse().join("/") : "", p.vuelo || ""].filter(Boolean);
+  $("#rMsg").innerHTML = leido.length ? `<span class="good-t">Leído: ${esc(leido.join(" · "))}</span>. Revisa la fecha y guarda.` : "No encontré datos: escribe la fecha y el código.";
+}
+async function saveReserva() {
+  const btn = $("#rSave"); if (!btn || btn.disabled) return;
+  const [clase, mov] = $("#rTipo").value.split("|"), fecha = $("#rFecha").value, t = TV.rTmp;
+  if (!fecha) { toast("Pon la fecha de la reserva."); $("#rFecha").focus(); return; }
+  if (!t.qr && !t.img && !$("#rConf").value.trim()) { toast("Escanea el QR, elige el PDF o la captura, o escribe el código."); return; }
+  const id = TV.rid || rid("r"), old = (TV.man || []).find(m => m.id === id) || {};
+  const o = {id, clase, mov: mov || "", fecha, hora: $("#rHora").value || "", conf: $("#rConf").value.trim(), vuelo: $("#rVuelo").value.trim().toUpperCase().replace(/\s+/g, ""),
+    nota: $("#rNota").value.trim(), servicio: t.servicio || "", qr: t.qr || null, img: t.img || "", creado: old.creado || nowIso(), act: nowIso()};
+  o.nombre = nombreReserva(Object.assign({nombre: $("#rNom").value.trim()}, o));
+  TV.man = (TV.man || []).filter(m => m.id !== id).concat([o]);
+  await idbSet("viajes_man", TV.man);
+  toast("Reserva guardada en el teléfono.");
+  const v = viajes().find(x => fecha >= addDias(x.desde, -1) && fecha <= addDias(x.hasta, 1));
+  location.replace(v ? "#viaje-" + v.id : "#viajes");
+}
+async function delReserva() {
+  const b = $("#gDel"); if (b && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Toca otra vez para borrar"; return; }
+  TV.man = (TV.man || []).filter(m => m.id !== TV.rid); await idbSet("viajes_man", TV.man);
+  toast("Reserva borrada."); location.replace(TV.cur && TV.cur !== "x" ? "#viaje-" + TV.cur : "#viajes");
 }
 
 /* gastos con foto de la factura (base de datos de la app: viajes/<viaje>/gastos) */
