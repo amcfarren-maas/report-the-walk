@@ -304,7 +304,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.45}
 .dlg .card{width:min(520px,100%);display:grid;gap:10px;margin-bottom:env(safe-area-inset-bottom,0px)}
 .offchip{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
 
-/* viajes (15-12-2026): guía del viaje, choques y avisos, antes de salir, día a día, lugares, dietas y gastos */
+/* viajes (15-12-2026): guía del viaje, conflictos y avisos, antes de salir, día a día, lugares, dietas y gastos */
 .tabs-in{grid-template-columns:repeat(6,1fr)}
 .tabs button{font-size:11px}
 .trip-now{display:grid;gap:6px;width:100%;text-align:left;border-left:4px solid var(--accent);font:inherit;color:inherit}
@@ -2021,7 +2021,7 @@ if ("serviceWorker" in navigator) {
 
 /* ---------- pintar todo ---------- */
 /* ---------- viajes (15-12-2026): viajes.json que deja el PC cada día (correo de Thunderbird + Plan de Viajes PA&CR) ----------
-   Guía del viaje (ruta, vuelos, día a día, lugares con Maps, reservas, QR), choques y avisos (al calendario del teléfono en .ics),
+   Guía del viaje (ruta, vuelos, día a día, lugares con Maps, reservas, QR), conflictos y avisos (al calendario del teléfono en .ics),
    lista «Antes de salir», dietas estimadas (se pueden corregir) y gastos con foto de la factura, resumen para la liquidación y
    «Preparar visita» en los días de trabajo. Todo se guarda solo en el teléfono. */
 const TV = {data: null, src: "", cur: null, mode: "", gastos: [], gunsub: null, gFor: null, gLoaded: false, gid: null, chk: {}, die: {}, foto: null, fotoNew: null};
@@ -2098,14 +2098,14 @@ const evRow = (e, rel, corto) => `<div class="tl-r${e.k === "choque" ? " crit" :
 function nowCard(v, home) {
   const [lab, cls] = estadoV(v), s = siguientes(v, home ? 2 : 3);
   return `<button type="button" class="card trip-now" data-viaje="${esc(v.id)}"><span class="tn-h">${PLANE_SVG}<b>${esc(v.titulo)}</b><span class="chip ${cls}">${esc(lab)}</span></span>
-    ${s.length ? `<span class="small tx2">Lo siguiente${v.n_choques ? ` · <span class="crit-t">${v.n_choques} ${v.n_choques === 1 ? "choque" : "choques"}</span>` : ""}</span>` + s.map(e => evRow(e, true, true)).join("") : '<span class="small tx2">No hay nada más en las reservas.</span>'}</button>`;
+    ${s.length ? `<span class="small tx2">Lo siguiente${v.n_choques ? ` · <span class="crit-t">${v.n_choques} ${v.n_choques === 1 ? "conflicto" : "conflictos"}</span>` : ""}</span>` + s.map(e => evRow(e, true, true)).join("") : '<span class="small tx2">No hay nada más en las reservas.</span>'}</button>`;
 }
 function tripCard(v) {
   const [lab, cls] = estadoV(v), it = v.items || [], nv = it.filter(i => i.t === "vuelo").length;
   return `<button type="button" class="vcard" data-viaje="${esc(v.id)}"><span class="vt"><b>${esc(v.titulo)}</b><span class="chip ${cls}">${esc(lab)}</span></span>
     <span class="small tx2">${esc(rangoL(v.desde, v.hasta))}${v.sub ? " · " + esc(v.sub) : ""}</span>
     ${(v.ruta || []).length ? `<span class="small tx2">${v.ruta.map(esc).join(" → ")}</span>` : ""}
-    <span class="chips">${v.n_choques && estadoV(v)[2] !== "pasado" ? `<span class="chip crit">${v.n_choques} ${v.n_choques === 1 ? "choque" : "choques"}</span>` : ""}${nv ? `<span class="chip">${nv} ${nv === 1 ? "vuelo" : "vuelos"}</span>` : '<span class="chip warn">Sin vuelos todavía</span>'}${it.some(i => i.t === "hotel") ? '<span class="chip">Hotel</span>' : ""}${it.some(i => i.t === "coche") ? '<span class="chip">Coche</span>' : ""}</span></button>`;
+    <span class="chips">${v.n_choques && estadoV(v)[2] !== "pasado" ? `<span class="chip crit">${v.n_choques} ${v.n_choques === 1 ? "conflicto" : "conflictos"}</span>` : ""}${nv ? `<span class="chip">${nv} ${nv === 1 ? "vuelo" : "vuelos"}</span>` : '<span class="chip warn">Sin vuelos todavía</span>'}${it.some(i => i.t === "hotel") ? '<span class="chip">Hotel</span>' : ""}${it.some(i => i.t === "coche") ? '<span class="chip">Coche</span>' : ""}</span></button>`;
 }
 function renderTripHome() {
   const el = $("#tripHome"); if (!el) return;
@@ -2241,13 +2241,13 @@ function renderViaje() {
   if (est !== "pasado") { const s = siguientes(v, 4); if (s.length) h += `<h2>Lo siguiente</h2><div class="card tl">${s.map(e => evRow(e, true)).join("")}</div>`; }
   if (est !== "pasado") h += aeropuertoHtml(v); else TV.qrs = qrsViaje(v);
   const ch = (v.avisos || []).filter(a => a.nivel === "choque");
-  if (ch.length) h += `<h2>Choques</h2>` + ch.map(a => `<div class="card choque"><b>${esc(a.txt)}</b>${a.det ? `<div class="small">${esc(a.det)}</div>` : ""}</div>`).join("");
+  if (ch.length) h += `<h2>Conflictos</h2>` + ch.map(a => `<div class="card choque"><b>${esc(a.txt)}</b>${a.det ? `<div class="small">${esc(a.det)}</div>` : ""}</div>`).join("");
   if ((v.pendientes || []).length) {
     const C = TV.chk[v.id] || {}, hecho = p => !!C[p.id] || etkOk(v, p), n = v.pendientes.filter(hecho).length;
     h += `<h2>Antes de salir · ${n} de ${v.pendientes.length}</h2><div class="card checks">${v.pendientes.map(p => `<label class="chk${p.nivel === "choque" ? " crit" : ""}"><input type="checkbox" data-chk="${esc(p.id)}"${hecho(p) ? " checked" : ""}><span><b>${esc(p.txt)}</b>${etkOk(v, p) ? '<span class="small good-t">Añadido en el teléfono</span>' : p.det ? `<span class="small tx2">${esc(p.det)}</span>` : ""}</span></label>`).join("")}</div>`;
   }
   const nav = (v.avisos || []).filter(a => a.nivel !== "info").length;
-  if (est !== "pasado" && (nav || vuelos.length)) h += `<div class="card"><b>Avisos en el calendario del teléfono</b><div class="small tx2" style="margin:4px 0 8px">${nav} avisos (check-in online, salir hacia el aeropuerto, devolver el coche, choques) y los vuelos. Así suenan aunque la app esté cerrada. Si el viaje cambia, vuelve a añadirlos.</div><button type="button" class="btn primary" id="viIcs">Añadir al calendario</button></div>`;
+  if (est !== "pasado" && (nav || vuelos.length)) h += `<div class="card"><b>Avisos en el calendario del teléfono</b><div class="small tx2" style="margin:4px 0 8px">${nav} avisos (check-in online, salir hacia el aeropuerto, devolver el coche, conflictos) y los vuelos. Así suenan aunque la app esté cerrada. Si el viaje cambia, vuelve a añadirlos.</div><button type="button" class="btn primary" id="viIcs">Añadir al calendario</button></div>`;
   h += `<h2>Día a día</h2><div class="card tl">${diaHtml(v)}</div>`;
   if ((v.lugares || []).length) h += `<h2>Lugares</h2>` + v.lugares.map(lugarHtml).join("");
   h += `<h2>Dietas y gastos</h2>${dietasHtml(v)}<div class="card" id="viGastos"><div class="small muted"><span class="spin"></span>Cargando gastos…</div></div>`;
